@@ -1,0 +1,3196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HR Portal – Leave & Payroll Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0d0f14;
+    --paper: #f5f3ee;
+    --cream: #ece9e1;
+    --accent: #c84b2f;
+    --accent2: #2f6bc8;
+    --gold: #d4a843;
+    --green: #2a7a4b;
+    --muted: #7a7870;
+    --border: #d8d4ca;
+    --card: #ffffff;
+    --shadow: 0 2px 16px rgba(13,15,20,0.08);
+    --shadow-lg: 0 8px 40px rgba(13,15,20,0.14);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    font-size: 14px;
+  }
+
+  /* ── LOGIN ── */
+  #login-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--ink);
+    position: relative;
+    overflow: hidden;
+  }
+  #login-screen::before {
+    content: '';
+    position: absolute;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(200,75,47,0.18) 0%, transparent 70%);
+    top: -100px; right: -100px;
+  }
+  #login-screen::after {
+    content: '';
+    position: absolute;
+    width: 400px; height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(47,107,200,0.15) 0%, transparent 70%);
+    bottom: -50px; left: -50px;
+  }
+  .login-card {
+    background: var(--paper);
+    border-radius: 20px;
+    padding: 48px 44px;
+    width: 420px;
+    position: relative;
+    z-index: 1;
+    box-shadow: var(--shadow-lg);
+    animation: slideUp 0.5s ease;
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .login-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 26px;
+    letter-spacing: -0.5px;
+    margin-bottom: 6px;
+  }
+  .login-logo span { color: var(--accent); }
+  .login-sub { color: var(--muted); font-size: 13px; margin-bottom: 36px; }
+  .form-group { margin-bottom: 18px; }
+  .form-group label {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 7px;
+  }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    background: white;
+    color: var(--ink);
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    border-color: var(--accent);
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 22px;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.18s;
+  }
+  .btn-primary {
+    background: var(--ink);
+    color: white;
+    width: 100%;
+    justify-content: center;
+    padding: 13px;
+    font-size: 15px;
+  }
+  .btn-primary:hover { background: #1e2330; transform: translateY(-1px); }
+  .btn-accent { background: var(--accent); color: white; }
+  .btn-accent:hover { background: #b03d24; }
+  .btn-outline {
+    background: transparent;
+    border: 1.5px solid var(--border);
+    color: var(--ink);
+  }
+  .btn-outline:hover { border-color: var(--ink); background: var(--cream); }
+  .btn-ghost { background: transparent; color: var(--muted); padding: 8px 14px; }
+  .btn-ghost:hover { color: var(--ink); background: var(--cream); }
+  .btn-sm { padding: 7px 14px; font-size: 13px; }
+  .btn-green { background: var(--green); color: white; }
+  .btn-green:hover { background: #1f6038; }
+
+  .login-hint {
+    margin-top: 22px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border);
+  }
+  .hint-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 10px; }
+  .hint-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 7px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 12.5px;
+    transition: background 0.15s;
+  }
+  .hint-row:hover { background: var(--cream); }
+  .hint-row .role { color: var(--muted); font-size: 11px; }
+  .error-msg { color: var(--accent); font-size: 13px; margin-top: 10px; display: none; }
+
+  /* ── MAIN APP ── */
+  #app { display: none; min-height: 100vh; }
+
+  /* Sidebar */
+  .sidebar {
+    position: fixed;
+    left: 0; top: 0; bottom: 0;
+    width: 230px;
+    background: var(--ink);
+    color: white;
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+    padding: 28px 0;
+  }
+  .sidebar-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 20px;
+    padding: 0 24px 28px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    letter-spacing: -0.3px;
+  }
+  .sidebar-logo span { color: var(--accent); }
+  .sidebar-nav { padding: 20px 12px; flex: 1; }
+  .nav-section-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: rgba(255,255,255,0.35);
+    padding: 0 12px;
+    margin-bottom: 8px;
+    margin-top: 18px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 13.5px;
+    color: rgba(255,255,255,0.65);
+    transition: all 0.15s;
+    margin-bottom: 2px;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.07); color: white; }
+  .nav-item.active { background: var(--accent); color: white; }
+  .nav-item .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+  .sidebar-footer {
+    padding: 18px 24px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+  .user-pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .user-avatar {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    color: white;
+    flex-shrink: 0;
+  }
+  .user-info { flex: 1; }
+  .user-name { font-size: 13px; font-weight: 500; color: white; }
+  .user-role { font-size: 11px; color: rgba(255,255,255,0.45); }
+  .logout-btn {
+    background: none;
+    border: none;
+    color: rgba(255,255,255,0.4);
+    cursor: pointer;
+    font-size: 16px;
+    padding: 4px;
+    transition: color 0.15s;
+  }
+  .logout-btn:hover { color: var(--accent); }
+
+  /* Main content */
+  .main-content {
+    margin-left: 230px;
+    padding: 32px 36px;
+    min-height: 100vh;
+  }
+  .page { display: none; }
+  .page.active { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 28px;
+  }
+  .page-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    line-height: 1.1;
+  }
+  .page-subtitle { color: var(--muted); font-size: 13.5px; margin-top: 4px; }
+
+  /* Stat cards */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .stat-card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 20px 22px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 60px; height: 60px;
+    border-radius: 0 14px 0 60px;
+    opacity: 0.08;
+  }
+  .stat-card.red::before { background: var(--accent); }
+  .stat-card.blue::before { background: var(--accent2); }
+  .stat-card.gold::before { background: var(--gold); }
+  .stat-card.green::before { background: var(--green); }
+  .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 8px; }
+  .stat-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    line-height: 1;
+  }
+  .stat-card.red .stat-value { color: var(--accent); }
+  .stat-card.blue .stat-value { color: var(--accent2); }
+  .stat-card.gold .stat-value { color: var(--gold); }
+  .stat-card.green .stat-value { color: var(--green); }
+  .stat-meta { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+  /* Cards & Tables */
+  .card {
+    background: var(--card);
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .card-body { padding: 22px; }
+
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--muted);
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    font-weight: 500;
+  }
+  tbody tr {
+    transition: background 0.12s;
+    border-bottom: 1px solid rgba(0,0,0,0.04);
+  }
+  tbody tr:hover { background: var(--cream); }
+  tbody td { padding: 12px 14px; font-size: 13.5px; vertical-align: middle; }
+  tbody tr:last-child { border-bottom: none; }
+
+  /* Badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+  }
+  .badge-green { background: rgba(42,122,75,0.1); color: var(--green); }
+  .badge-red { background: rgba(200,75,47,0.1); color: var(--accent); }
+  .badge-gold { background: rgba(212,168,67,0.1); color: #b08020; }
+  .badge-blue { background: rgba(47,107,200,0.1); color: var(--accent2); }
+  .badge-gray { background: rgba(120,120,112,0.1); color: var(--muted); }
+
+  /* Leave Balance Bar */
+  .leave-bar-wrap { margin-bottom: 6px; }
+  .leave-bar-label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+  .leave-bar { height: 6px; background: var(--cream); border-radius: 3px; overflow: hidden; }
+  .leave-bar-fill { height: 100%; border-radius: 3px; transition: width 0.4s ease; }
+
+  /* Two-col grid */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+
+  /* Leave application form */
+  .leave-type-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 4px; }
+  .leave-type-btn {
+    padding: 12px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: white;
+  }
+  .leave-type-btn:hover { border-color: var(--accent); }
+  .leave-type-btn.selected { border-color: var(--accent); background: rgba(200,75,47,0.04); }
+  .leave-type-btn .lt-icon { font-size: 22px; margin-bottom: 4px; }
+  .leave-type-btn .lt-name { font-size: 12px; font-weight: 500; }
+  .leave-type-btn .lt-bal { font-size: 11px; color: var(--muted); }
+
+  /* Policy accordion */
+  .policy-item { border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; overflow: hidden; }
+  .policy-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    cursor: pointer;
+    background: var(--card);
+    transition: background 0.15s;
+  }
+  .policy-header:hover { background: var(--cream); }
+  .policy-header-left { display: flex; align-items: center; gap: 12px; }
+  .policy-icon { font-size: 20px; }
+  .policy-title { font-weight: 600; font-size: 14px; }
+  .policy-subtitle { font-size: 12px; color: var(--muted); }
+  .policy-chevron { transition: transform 0.25s; color: var(--muted); font-size: 13px; }
+  .policy-item.open .policy-chevron { transform: rotate(180deg); }
+  .policy-body { display: none; padding: 0 20px 18px; background: var(--card); }
+  .policy-item.open .policy-body { display: block; }
+  .policy-body p { font-size: 13.5px; line-height: 1.7; color: #3a3a3a; margin-bottom: 10px; }
+  .policy-body ul { padding-left: 18px; }
+  .policy-body ul li { font-size: 13.5px; line-height: 1.7; color: #3a3a3a; margin-bottom: 4px; }
+  .policy-body .policy-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  .policy-body .policy-table th, .policy-body .policy-table td {
+    padding: 8px 12px;
+    text-align: left;
+    font-size: 13px;
+    border: 1px solid var(--border);
+  }
+  .policy-body .policy-table th { background: var(--cream); font-weight: 600; }
+
+  /* Payroll */
+  .payslip-card {
+    background: var(--card);
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .payslip-header {
+    background: var(--ink);
+    color: white;
+    padding: 22px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .payslip-company { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; }
+  .payslip-period { font-size: 12px; color: rgba(255,255,255,0.55); margin-top: 3px; }
+  .payslip-net { text-align: right; }
+  .payslip-net-label { font-size: 11px; color: rgba(255,255,255,0.5); margin-bottom: 2px; }
+  .payslip-net-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+  }
+  .payslip-body { padding: 24px 28px; }
+  .payslip-section { margin-bottom: 20px; }
+  .payslip-section-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 10px; }
+  .payslip-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; }
+  .payslip-row:last-child { border-bottom: none; }
+  .payslip-row.total { font-weight: 600; color: var(--ink); }
+  .payslip-row .deduction { color: var(--accent); }
+
+  /* Attendance log */
+  .att-row { display: flex; align-items: center; gap: 16px; padding: 10px 0; border-bottom: 1px solid rgba(0,0,0,0.05); }
+  .att-date { font-size: 12px; color: var(--muted); width: 70px; flex-shrink: 0; }
+  .att-status { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; }
+  .att-status.p { background: rgba(42,122,75,0.12); color: var(--green); }
+  .att-status.a { background: rgba(200,75,47,0.12); color: var(--accent); }
+  .att-status.l { background: rgba(212,168,67,0.12); color: #b08020; }
+  .att-times { flex: 1; font-size: 13px; }
+  .att-hrs { font-size: 12px; color: var(--muted); }
+
+  /* Clock */
+  #clock-display {
+    font-family: 'Syne', sans-serif;
+    font-size: 48px;
+    font-weight: 800;
+    letter-spacing: -2px;
+    color: var(--ink);
+    line-height: 1;
+  }
+  #clock-date { font-size: 14px; color: var(--muted); margin-top: 6px; }
+  .clock-card {
+    background: var(--ink);
+    border-radius: 16px;
+    padding: 28px 32px;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  #clock-display-main {
+    font-family: 'Syne', sans-serif;
+    font-size: 52px;
+    font-weight: 800;
+    letter-spacing: -2px;
+    color: white;
+    line-height: 1;
+  }
+  #clock-date-main { font-size: 13px; color: rgba(255,255,255,0.5); margin-top: 6px; }
+  .clock-actions { display: flex; flex-direction: column; gap: 10px; align-items: flex-end; }
+  .clock-status-badge {
+    font-size: 11px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.7);
+  }
+  .clock-status-badge.in { background: rgba(42,122,75,0.3); color: #6dd99a; }
+
+  /* Notifications */
+  .notif-dot {
+    width: 7px; height: 7px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: inline-block;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(13,15,20,0.5);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(3px);
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--paper);
+    border-radius: 18px;
+    padding: 32px;
+    width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+    animation: slideUp 0.25s ease;
+  }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; }
+  .modal-title { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; }
+  .modal-close { background: none; border: none; font-size: 18px; cursor: pointer; color: var(--muted); padding: 4px; }
+  .modal-close:hover { color: var(--ink); }
+
+  /* Toast */
+  #toast {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    background: var(--ink);
+    color: white;
+    padding: 13px 20px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    box-shadow: var(--shadow-lg);
+    z-index: 300;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s ease;
+  }
+  #toast.show { transform: translateY(0); opacity: 1; }
+
+  .tag { display: inline-block; padding: 2px 8px; background: var(--cream); border-radius: 4px; font-size: 11px; color: var(--muted); margin-left: 6px; }
+
+  /* Admin-only */
+  .admin-only { display: none; }
+  body.is-admin .admin-only { display: flex; }
+  body.is-admin .admin-only-block { display: block; }
+  .admin-only-block { display: none; }
+
+  /* Progress ring */
+  .leave-summary-row {
+    display: flex; align-items: center; gap: 14px; padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .leave-summary-row:last-child { border-bottom: none; }
+  .ls-type { font-weight: 500; font-size: 13.5px; width: 120px; }
+  .ls-bar-wrap { flex: 1; }
+  .ls-bar { height: 7px; background: var(--cream); border-radius: 4px; overflow: hidden; }
+  .ls-fill { height: 100%; border-radius: 4px; }
+  .ls-nums { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; width: 60px; text-align: right; }
+
+  input[type="date"] { cursor: pointer; }
+
+  /* Payroll table footer */
+  #payroll-table tfoot tr td {
+    padding: 12px 14px;
+    font-size: 13px;
+  }
+  /* Chart page canvas */
+  canvas { display: block; max-width: 100%; }
+
+  .tab-pills { display: flex; gap: 6px; margin-bottom: 20px; }
+  .tab-pill {
+    padding: 7px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    cursor: pointer;
+    border: 1.5px solid var(--border);
+    background: white;
+    color: var(--muted);
+    transition: all 0.15s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .tab-pill.active { background: var(--ink); color: white; border-color: var(--ink); }
+  .tab-pill:hover:not(.active) { border-color: var(--ink); color: var(--ink); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .search-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    background: white;
+    width: 240px;
+  }
+  .search-bar input {
+    border: none;
+    outline: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13.5px;
+    width: 100%;
+    color: var(--ink);
+    background: transparent;
+  }
+  .search-bar .search-icon { color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+
+<!-- ── LOGIN ── -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">HR<span>Portal</span></div>
+    <div class="login-sub">Enter your personal secret code to sign in</div>
+    <div class="form-group">
+      <label>Secret Code</label>
+      <input type="password" id="login-user" placeholder="e.g. sec123" autocomplete="off" autocomplete="off" />
+    </div>
+    <button class="btn btn-primary" onclick="doLogin()">Sign In →</button>
+    <div class="error-msg" id="login-error">Invalid credentials. Please try again.</div>
+    <div id="sheet-error" style="display:none;margin-top:12px;padding:14px 16px;background:#fff5f3;border:1.5px solid #c84b2f;border-radius:10px;font-size:13px;color:#333;line-height:1.6;"></div>
+
+    <div class="login-hint">
+      <div class="hint-title">Quick Login – Click your name</div>
+      <div style="max-height:200px;overflow-y:auto;border-radius:8px;border:1px solid var(--border);">
+        <div class="hint-row" onclick="fillLogin('sec123')"><span>Sardar Umair</span><span class="role">Employee · Amazon</span></div>
+        <div class="hint-row" onclick="fillLogin('sec124')"><span>Ali Akbar</span><span class="role">Employee · Amazon</span></div>
+        <div class="hint-row" onclick="fillLogin('sec125')"><span>Usama Ali</span><span class="role">Employee · Amazon</span></div>
+        <div class="hint-row" onclick="fillLogin('sec126')"><span>Muhammad Aqeel</span><span class="role">Manager · Audit</span></div>
+        <div class="hint-row" onclick="fillLogin('sec127')"><span>M. Usman</span><span class="role">Employee · Audit</span></div>
+        <div class="hint-row" onclick="fillLogin('sec128')"><span>Nabeel Ahmed</span><span class="role">Employee · Audit</span></div>
+        <div class="hint-row" onclick="fillLogin('sec129')"><span>Hafiz Muhammad Umer</span><span class="role">Manager · Audit</span></div>
+        <div class="hint-row" onclick="fillLogin('sec130')"><span>Muhammad Ehtesham</span><span class="role">Employee · Horizon</span></div>
+        <div class="hint-row" onclick="fillLogin('sec131')"><span>Wahid Zareen</span><span class="role">Employee · Horizon</span></div>
+        <div class="hint-row" onclick="fillLogin('sec132')"><span>Syed Danish Ali</span><span class="role">Manager · Horizon</span></div>
+        <div class="hint-row" onclick="fillLogin('sec133')"><span>Salman Moin Khan</span><span class="role">Employee · Horizon</span></div>
+        <div class="hint-row" onclick="fillLogin('sec134')"><span>Noman Ahmed</span><span class="role">Employee · Horizon</span></div>
+        <div class="hint-row" onclick="fillLogin('sec135')"><span>Muneeb Shafique</span><span class="role">Employee · Horizon</span></div>
+        <div class="hint-row" onclick="fillLogin('sec136')"><span>Athar Waheed</span><span class="role">Manager · Horizon</span></div>
+        <div class="hint-row" onclick="fillLogin('sec137')"><span>Mujtaba Ahmed ⭐ ADMIN</span><span class="role">HR Admin</span></div>
+        <div class="hint-row" onclick="fillLogin('sec138')"><span>Sanaullah (Sunny)</span><span class="role">Employee · Operations</span></div>
+        <div class="hint-row" onclick="fillLogin('sec139')"><span>Danish Anwer Khan</span><span class="role">Employee · Operations</span></div>
+        <div class="hint-row" onclick="fillLogin('sec140')"><span>Muhammad Amir</span><span class="role">Employee · Operations</span></div>
+        <div class="hint-row" onclick="fillLogin('sec141')"><span>Sibghat Ullah</span><span class="role">Employee · Property</span></div>
+        <div class="hint-row" onclick="fillLogin('sec142')"><span>Aizaz (Stephen)</span><span class="role">Employee · Property</span></div>
+        <div class="hint-row" onclick="fillLogin('sec143')"><span>Rashid (Shawn)</span><span class="role">Employee · Sales</span></div>
+        <div class="hint-row" onclick="fillLogin('sec144')"><span>Ahmed (Bill Smith)</span><span class="role">Employee · Sales</span></div>
+        <div class="hint-row" onclick="fillLogin('sec145')"><span>Muhammad Hassan</span><span class="role">Employee · Sales</span></div>
+        <div class="hint-row" onclick="fillLogin('sec146')"><span>Muhammad Atif</span><span class="role">Manager · Support</span></div>
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin-top:8px;">🔒 Each employee logs in with their personal secret code only</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── MAIN APP ── -->
+<div id="app">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-logo">HR<span>Portal</span></div>
+    <div class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <div class="nav-item active" onclick="showPage('dashboard')">
+        <span class="nav-icon">⊞</span> Dashboard
+      </div>
+      <div class="nav-item" onclick="showPage('attendance')">
+        <span class="nav-icon">⏱</span> Login / Logout
+      </div>
+      <div class="nav-item" onclick="showPage('leaves')">
+        <span class="nav-icon">📋</span> My Leaves
+      </div>
+      <div class="nav-item" onclick="showPage('apply')">
+        <span class="nav-icon">✉</span> Apply Leave
+      </div>
+      <div class="nav-item" onclick="showPage('payroll')">
+        <span class="nav-icon">💳</span> Payroll
+      </div>
+      <div class="nav-item" onclick="showPage('policy')">
+        <span class="nav-icon">📖</span> Leave Policy
+      </div>
+      <div class="nav-item" onclick="showPage('monthly')">
+        <span class="nav-icon">📅</span> Monthly History
+      </div>
+      <div class="nav-section-label admin-only">Admin</div>
+      <div class="nav-item admin-only" onclick="showPage('admin')">
+        <span class="nav-icon">👥</span> All Employees
+      </div>
+      <div class="nav-item admin-only" onclick="showPage('admin-payroll')">
+        <span class="nav-icon">💰</span> All Payrolls
+      </div>
+      <div class="nav-item admin-only" onclick="showPage('admin-charts')">
+        <span class="nav-icon">📊</span> Charts
+      </div>
+      <div class="nav-item admin-only" onclick="showPage('approvals')">
+        <span class="nav-icon">✅</span> Approvals <span id="pending-dot" class="notif-dot" style="display:none"></span>
+      </div>
+    </div>
+    <div class="sidebar-footer">
+      <div class="user-pill">
+        <div class="user-avatar" id="sidebar-avatar">SU</div>
+        <div class="user-info">
+          <div class="user-name" id="sidebar-name">Sardar Umair</div>
+          <div class="user-role" id="sidebar-role">Sr. Executive</div>
+        </div>
+        <button class="logout-btn" onclick="doLogout()" title="Logout">⏻</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="main-content">
+
+    <!-- ── DASHBOARD ── -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Good morning, <span id="dash-name">Sardar</span> 👋</div>
+          <div class="page-subtitle" id="dash-date">Monday, 27 April 2026</div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card red">
+          <div class="stat-label">Casual Leaves Used</div>
+          <div class="stat-value" id="stat-cl">2</div>
+          <div class="stat-meta">of 10 total</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-label">Total Leaves Used</div>
+          <div class="stat-value" id="stat-cl-rem">–</div>
+          <div class="stat-meta">total leaves taken</div>
+        </div>
+        <div class="stat-card blue">
+          <div class="stat-label">Sick Leaves Used</div>
+          <div class="stat-value" id="stat-sl">3</div>
+          <div class="stat-meta">of 8 total</div>
+        </div>
+        <div class="stat-card gold">
+          <div class="stat-label">Annual Leaves</div>
+          <div class="stat-value" id="stat-al">0</div>
+          <div class="stat-meta">of 14 total</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Leave Balance</div>
+          </div>
+          <div class="card-body">
+            <div id="leave-balance-bars"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Today's Status</div>
+          </div>
+          <div class="card-body">
+            <div class="clock-card">
+              <div>
+                <div id="clock-display-main">--:--:--</div>
+                <div id="clock-date-main">Loading...</div>
+              </div>
+              <div class="clock-actions">
+                <div class="clock-status-badge" id="clock-badge">Not Clocked In</div>
+                <div style="display:flex;gap:8px;margin-top:10px;">
+                  <button class="btn btn-green btn-sm" onclick="clockIn()">Clock In</button>
+                  <button class="btn btn-outline btn-sm" style="color:white;border-color:rgba(255,255,255,0.2)" onclick="clockOut()">Clock Out</button>
+                </div>
+              </div>
+            </div>
+            <div style="margin-top:16px;">
+              <div class="att-row">
+                <div class="att-date">Today</div>
+                <div class="att-status p" id="today-status-icon">–</div>
+                <div class="att-times" id="today-times">Not clocked in yet</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:20px;" id="pending-leaves-card">
+        <div class="card-header">
+          <div class="card-title">My Recent Leave Requests</div>
+          <button class="btn btn-outline btn-sm" onclick="showPage('apply')">+ Apply</button>
+        </div>
+        <table>
+          <thead><tr><th>Type</th><th>From</th><th>To</th><th>Days</th><th>Reason</th><th>Status</th></tr></thead>
+          <tbody id="my-leaves-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── ATTENDANCE / LOGIN-LOGOUT ── -->
+    <div class="page" id="page-attendance">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Login / Logout</div>
+          <div class="page-subtitle">Track your daily attendance</div>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-bottom:20px;">
+        <div class="card">
+          <div class="card-body" style="text-align:center;padding:32px;">
+            <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:14px;">Current Time</div>
+            <div id="clock-display" style="font-family:'Syne',sans-serif;font-size:52px;font-weight:800;letter-spacing:-2px;">--:--:--</div>
+            <div id="clock-date" style="font-size:13px;color:var(--muted);margin-top:8px;"></div>
+            <div style="display:flex;gap:10px;justify-content:center;margin-top:22px;">
+              <button class="btn btn-green" onclick="clockIn()">🟢 Clock In</button>
+              <button class="btn btn-accent" onclick="clockOut()">🔴 Clock Out</button>
+            </div>
+            <div id="att-clock-msg" style="margin-top:14px;font-size:13px;color:var(--muted);"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">This Week</div></div>
+          <div class="card-body" id="week-summary">
+            <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;text-align:center;">
+              <div style="padding:10px 0;">
+                <div style="font-size:10px;color:var(--muted);margin-bottom:6px;">MON</div>
+                <div style="width:36px;height:36px;border-radius:50%;background:rgba(42,122,75,0.12);color:var(--green);display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:14px;">✓</div>
+                <div style="font-size:10px;color:var(--muted);margin-top:5px;">8h 12m</div>
+              </div>
+              <div style="padding:10px 0;">
+                <div style="font-size:10px;color:var(--muted);margin-bottom:6px;">TUE</div>
+                <div style="width:36px;height:36px;border-radius:50%;background:rgba(42,122,75,0.12);color:var(--green);display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:14px;">✓</div>
+                <div style="font-size:10px;color:var(--muted);margin-top:5px;">8h 05m</div>
+              </div>
+              <div style="padding:10px 0;">
+                <div style="font-size:10px;color:var(--muted);margin-bottom:6px;">WED</div>
+                <div style="width:36px;height:36px;border-radius:50%;background:rgba(42,122,75,0.12);color:var(--green);display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:14px;">✓</div>
+                <div style="font-size:10px;color:var(--muted);margin-top:5px;">7h 55m</div>
+              </div>
+              <div style="padding:10px 0;">
+                <div style="font-size:10px;color:var(--muted);margin-bottom:6px;">THU</div>
+                <div style="width:36px;height:36px;border-radius:50%;background:rgba(42,122,75,0.12);color:var(--green);display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:14px;">✓</div>
+                <div style="font-size:10px;color:var(--muted);margin-top:5px;">8h 30m</div>
+              </div>
+              <div style="padding:10px 0;">
+                <div style="font-size:10px;color:var(--muted);margin-bottom:6px;">FRI</div>
+                <div style="width:36px;height:36px;border-radius:50%;background:rgba(200,75,47,0.1);color:var(--accent);display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:12px;">–</div>
+                <div style="font-size:10px;color:var(--muted);margin-top:5px;">Today</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Attendance Log – April 2026</div>
+          <div style="font-size:13px;color:var(--muted);">21 working days</div>
+        </div>
+        <div class="card-body" id="att-log-body">
+          <!-- generated by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ── MY LEAVES ── -->
+    <div class="page" id="page-leaves">
+      <div class="page-header">
+        <div>
+          <div class="page-title">My Leaves</div>
+          <div class="page-subtitle">Balance, history & remaining entitlement</div>
+        </div>
+        <button class="btn btn-accent" onclick="showPage('apply')">+ Apply for Leave</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card red">
+          <div class="stat-label">Casual Leave (CL)</div>
+          <div class="stat-value" id="lv-cl-used">–</div>
+          <div class="stat-meta" id="lv-cl-rem">– remaining</div>
+        </div>
+        <div class="stat-card blue">
+          <div class="stat-label">Sick Leave (SL)</div>
+          <div class="stat-value" id="lv-sl-used">–</div>
+          <div class="stat-meta" id="lv-sl-rem">– remaining</div>
+        </div>
+        <div class="stat-card gold">
+          <div class="stat-label">Annual Leave (AL)</div>
+          <div class="stat-value" id="lv-al-used">–</div>
+          <div class="stat-meta" id="lv-al-rem">– remaining</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-label">Total Used</div>
+          <div class="stat-value" id="lv-total">–</div>
+          <div class="stat-meta">this year</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-header"><div class="card-title">Leave Entitlement</div></div>
+        <div class="card-body" id="entitlement-body"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Leave History</div>
+        </div>
+        <table>
+          <thead><tr><th>Type</th><th>From</th><th>To</th><th>Days</th><th>Reason</th><th>Applied On</th><th>Status</th></tr></thead>
+          <tbody id="leave-history-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── APPLY LEAVE ── -->
+    <div class="page" id="page-apply">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Apply for Leave</div>
+          <div class="page-subtitle">Submit a new leave request</div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Leave Application</div></div>
+          <div class="card-body">
+            <div class="form-group">
+              <label>Leave Type</label>
+              <div class="leave-type-grid" id="leave-type-grid">
+                <div class="leave-type-btn selected" onclick="selectLeaveType(this,'CL')">
+                  <div class="lt-icon">🏖</div>
+                  <div class="lt-name">Casual Leave</div>
+                  <div class="lt-bal" id="cl-bal-btn">8 remaining</div>
+                </div>
+                <div class="leave-type-btn" onclick="selectLeaveType(this,'SL')">
+                  <div class="lt-icon">🏥</div>
+                  <div class="lt-name">Sick Leave</div>
+                  <div class="lt-bal" id="sl-bal-btn">5 remaining</div>
+                </div>
+                <div class="leave-type-btn" onclick="selectLeaveType(this,'AL')">
+                  <div class="lt-icon">✈️</div>
+                  <div class="lt-name">Annual Leave</div>
+                  <div class="lt-bal" id="al-bal-btn">14 remaining</div>
+                </div>
+                <div class="leave-type-btn" onclick="selectLeaveType(this,'CPL')">
+                  <div class="lt-icon">🔄</div>
+                  <div class="lt-name">Comp. Leave</div>
+                  <div class="lt-bal">0 remaining</div>
+                </div>
+                <div class="leave-type-btn" onclick="selectLeaveType(this,'LWP')">
+                  <div class="lt-icon">📋</div>
+                  <div class="lt-name">Leave w/o Pay</div>
+                  <div class="lt-bal">Unpaid</div>
+                </div>
+                <div class="leave-type-btn" onclick="selectLeaveType(this,'HALF')">
+                  <div class="lt-icon">½</div>
+                  <div class="lt-name">Half Day</div>
+                  <div class="lt-bal">From CL</div>
+                </div>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label>From Date</label>
+                <input type="date" id="leave-from" onchange="calcLeaveDays()" />
+              </div>
+              <div class="form-group">
+                <label>To Date</label>
+                <input type="date" id="leave-to" onchange="calcLeaveDays()" />
+              </div>
+            </div>
+            <div class="form-group" style="background:var(--cream);border-radius:10px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;">
+              <span style="font-size:13px;color:var(--muted);">Working days requested</span>
+              <span style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;" id="days-count">0</span>
+            </div>
+            <div class="form-group">
+              <label>Reason / Notes</label>
+              <textarea id="leave-reason" rows="3" placeholder="Brief reason for the leave..."></textarea>
+            </div>
+            <div class="form-group">
+              <label>Emergency Contact (optional)</label>
+              <input type="text" id="leave-contact" placeholder="Name & phone number" />
+            </div>
+            <button class="btn btn-accent" style="width:100%;justify-content:center;" onclick="submitLeave()">Submit Leave Application →</button>
+          </div>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:16px;">
+            <div class="card-header"><div class="card-title">Available Balance</div></div>
+            <div class="card-body" id="apply-balance-body"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">📌 Quick Reminders</div></div>
+            <div class="card-body">
+              <ul style="padding-left:18px;color:#555;font-size:13px;line-height:2;">
+                <li>CL must be applied 1 day in advance</li>
+                <li>AL requires 3 days advance notice</li>
+                <li>Sick leave can be applied retrospectively with medical certificate</li>
+                <li>Max 3 consecutive casual leaves at once</li>
+                <li>Leave during probation requires manager approval</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PAYROLL ── -->
+    <div class="page" id="page-payroll">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Payroll</div>
+          <div class="page-subtitle">Salary & deductions summary</div>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="printPayslip()">⬇ Download Payslip</button>
+      </div>
+
+      <div class="tab-pills">
+        <div class="tab-pill active" onclick="switchPayrollTab('current',this)">April 2026</div>
+        <div class="tab-pill" onclick="switchPayrollTab('march',this)">March 2026</div>
+        <div class="tab-pill" onclick="switchPayrollTab('feb',this)">February 2026</div>
+      </div>
+
+      <div class="tab-content active" id="payroll-current">
+        <div id="payslip-area"></div>
+        <div class="grid-2">
+          <div class="stat-card green" style="margin-top:0;">
+            <div class="stat-label">Attendance Days</div>
+            <div class="stat-value" id="att-days">21</div>
+            <div class="stat-meta">of 22 working days</div>
+          </div>
+          <div class="stat-card red" style="margin-top:0;">
+            <div class="stat-label">Deduction (Leaves LWP)</div>
+            <div class="stat-value">0</div>
+            <div class="stat-meta">days unpaid</div>
+          </div>
+        </div>
+      </div>
+      <div class="tab-content" id="payroll-march">
+        <div style="color:var(--muted);font-size:14px;padding:20px 0;">March 2026 payslip would appear here.</div>
+      </div>
+      <div class="tab-content" id="payroll-feb">
+        <div style="color:var(--muted);font-size:14px;padding:20px 0;">February 2026 payslip would appear here.</div>
+      </div>
+    </div>
+
+    <!-- ── LEAVE POLICY ── -->
+    <div class="page" id="page-policy">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Leave Policy</div>
+          <div class="page-subtitle">Company leave rules & entitlements</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-body">
+          <div style="display:flex;gap:32px;text-align:center;">
+            <div style="flex:1;padding:16px;background:var(--cream);border-radius:10px;">
+              <div style="font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--accent);">10</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:4px;">Casual Leaves / Year</div>
+            </div>
+            <div style="flex:1;padding:16px;background:var(--cream);border-radius:10px;">
+              <div style="font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--accent2);">8</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:4px;">Sick Leaves / Year</div>
+            </div>
+            <div style="flex:1;padding:16px;background:var(--cream);border-radius:10px;">
+              <div style="font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--gold);">14</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:4px;">Annual Leaves / Year</div>
+            </div>
+            <div style="flex:1;padding:16px;background:var(--cream);border-radius:10px;">
+              <div style="font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--green);">3</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:4px;">Public Holidays</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="policy-accordion">
+        <!-- generated by JS -->
+      </div>
+    </div>
+
+    <!-- ── ADMIN – ALL EMPLOYEES ── -->
+    <div class="page" id="page-admin">
+      <div class="page-header">
+        <div>
+          <div class="page-title">All Employees</div>
+          <div class="page-subtitle">Live attendance &amp; leave summary</div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <button class="btn btn-green btn-sm" onclick="refreshFromSheet()">🔄 Refresh Live</button>
+          <div class="search-bar">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="emp-search" placeholder="Search name or dept..." oninput="filterEmployees()" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary tiles -->
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;">
+        <div class="stat-card green" style="padding:16px 18px;">
+          <div class="stat-label">Signed In Today</div>
+          <div class="stat-value" id="att-signed-in" style="font-size:32px;">–</div>
+          <div class="stat-meta">employees present</div>
+        </div>
+        <div class="stat-card blue" style="padding:16px 18px;">
+          <div class="stat-label">Signed Out</div>
+          <div class="stat-value" id="att-signed-out" style="font-size:32px;">–</div>
+          <div class="stat-meta">completed day</div>
+        </div>
+        <div class="stat-card gold" style="padding:16px 18px;">
+          <div class="stat-label">Not Yet In</div>
+          <div class="stat-value" id="att-not-in" style="font-size:32px;">–</div>
+          <div class="stat-meta">awaiting arrival</div>
+        </div>
+        <div class="stat-card red" style="padding:16px 18px;">
+          <div class="stat-label">Total Employees</div>
+          <div class="stat-value" id="att-total-emp" style="font-size:32px;">–</div>
+          <div class="stat-meta">in the system</div>
+        </div>
+      </div>
+
+      <div class="tab-pills">
+        <div class="tab-pill active" onclick="switchAdminTab('attendance',this)">📍 Today's Attendance</div>
+        <div class="tab-pill" onclick="switchAdminTab('leaves',this)">📋 Leave Summary</div>
+        <div class="tab-pill" onclick="switchAdminTab('monthly-admin',this)">📅 Monthly Overview</div>
+      </div>
+
+      <div class="tab-content active" id="admin-tab-attendance">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Sign In / Sign Out — Today</div>
+            <div style="font-size:12px;color:var(--muted);" id="att-last-refresh">Last refreshed: –</div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>Employee</th><th>Department</th>
+                <th>Sign In</th><th>Sign Out</th><th>Hours</th><th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="admin-att-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="tab-content" id="admin-tab-leaves">
+        <div class="card">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>Employee</th><th>Department</th><th>Salary</th>
+                <th>CL</th><th>SL</th><th>AL</th><th>Total Used</th><th>Remaining</th>
+              </tr>
+            </thead>
+            <tbody id="admin-emp-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="tab-content" id="admin-tab-monthly-admin">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title" id="admin-monthly-title">Monthly Leave Overview</div>
+            <button class="btn btn-outline btn-sm" onclick="reloadAdminMonthly()">🔄 Refresh</button>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>Employee</th>
+                <th>CL</th><th>SL</th><th>AL</th><th>CPL</th>
+                <th style="color:var(--accent);">Late</th>
+                <th>Total</th>
+                <th style="color:var(--accent);">Deduction</th>
+              </tr>
+            </thead>
+            <tbody id="admin-monthly-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── MONTHLY LEAVE HISTORY ── -->
+    <div class="page" id="page-monthly">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Monthly Leave History</div>
+          <div class="page-subtitle">Your leave & attendance record by month</div>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="reloadMonthlyPage()">🔄 Refresh</button>
+      </div>
+
+      <!-- Year-to-date summary cards -->
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;">
+        <div class="stat-card red" style="padding:16px 18px;">
+          <div class="stat-label">CL Used (YTD)</div>
+          <div class="stat-value" id="ytd-cl" style="font-size:28px;">–</div>
+          <div style="font-size:12px;color:var(--accent);font-weight:600;" id="ytd-cl-rem">– remaining</div>
+          <div style="font-size:11px;color:var(--muted);">of 10 days</div>
+        </div>
+        <div class="stat-card blue" style="padding:16px 18px;">
+          <div class="stat-label">SL Used (YTD)</div>
+          <div class="stat-value" id="ytd-sl" style="font-size:28px;">–</div>
+          <div style="font-size:12px;color:var(--accent2);font-weight:600;" id="ytd-sl-rem">– remaining</div>
+          <div style="font-size:11px;color:var(--muted);">of 8 days</div>
+        </div>
+        <div class="stat-card gold" style="padding:16px 18px;">
+          <div class="stat-label">AL Used (YTD)</div>
+          <div class="stat-value" id="ytd-al" style="font-size:28px;">–</div>
+          <div style="font-size:12px;color:#b08020;font-weight:600;" id="ytd-al-rem">– remaining</div>
+          <div style="font-size:11px;color:var(--muted);">of 14 days</div>
+        </div>
+        <div class="stat-card green" style="padding:16px 18px;">
+          <div class="stat-label">Late Days (YTD)</div>
+          <div class="stat-value" id="ytd-late" style="font-size:28px;">–</div>
+          <div style="font-size:12px;color:var(--green);font-weight:600;" id="ytd-deduct">PKR 0 deducted</div>
+          <div style="font-size:11px;color:var(--muted);">this year</div>
+        </div>
+      </div>
+
+      <!-- Month-by-month breakdown table -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Month-by-Month Breakdown</div>
+          <div style="font-size:12px;color:var(--muted);">All months — current year</div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th>CL</th><th>SL</th><th>AL</th>
+              <th>CPL</th><th>Late</th><th>LWP</th>
+              <th>Total Used</th>
+              <th>Salary Deduction</th>
+            </tr>
+          </thead>
+          <tbody id="monthly-history-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Leave requests table -->
+      <div class="card" style="margin-top:20px;">
+        <div class="card-header">
+          <div class="card-title">All Leave Requests</div>
+        </div>
+        <table>
+          <thead><tr><th>Type</th><th>From</th><th>To</th><th>Days</th><th>Reason</th><th>Applied</th><th>Status</th></tr></thead>
+          <tbody id="monthly-leaves-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── ADMIN – ALL PAYROLLS ── -->
+    <div class="page" id="page-admin-payroll">
+      <div class="page-header">
+        <div>
+          <div class="page-title">All Payrolls</div>
+          <div class="page-subtitle">Monthly salary breakdown for all employees</div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <div class="search-bar">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="payroll-search" placeholder="Search employee..." oninput="filterPayrollTable()" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Payroll summary tiles -->
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px;">
+        <div class="stat-card green" style="padding:16px 18px;">
+          <div class="stat-label">Total Gross Payroll</div>
+          <div class="stat-value" id="pr-total-gross" style="font-size:22px;">–</div>
+          <div class="stat-meta">this month</div>
+        </div>
+        <div class="stat-card blue" style="padding:16px 18px;">
+          <div class="stat-label">Total Net Payroll</div>
+          <div class="stat-value" id="pr-total-net" style="font-size:22px;">–</div>
+          <div class="stat-meta">take-home total</div>
+        </div>
+        <div class="stat-card gold" style="padding:16px 18px;">
+          <div class="stat-label">Total Commission</div>
+          <div class="stat-value" id="pr-total-commission" style="font-size:22px;">–</div>
+          <div class="stat-meta">paid this month</div>
+        </div>
+        <div class="stat-card red" style="padding:16px 18px;">
+          <div class="stat-label">Employees on Payroll</div>
+          <div class="stat-value" id="pr-count" style="font-size:22px;">–</div>
+          <div class="stat-meta">total headcount</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Payroll Register — April 2026</div>
+          <div style="font-size:12px;color:var(--muted);">All amounts in PKR</div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table id="payroll-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Employee</th>
+                <th>Dept</th>
+                <th>Basic</th>
+                <th>HRA (45%)</th>
+                <th>Medical (10%)</th>
+                <th>Conveyance (5%)</th>
+                <th>Gross</th>
+                <th style="color:var(--gold);">💰 Commission</th>
+                <th style="color:var(--green);">Net Pay</th>
+                <th>Sign In</th>
+              </tr>
+            </thead>
+            <tbody id="admin-payroll-tbody"></tbody>
+            <tfoot id="admin-payroll-tfoot"></tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ADMIN – CHARTS ── -->
+    <div class="page" id="page-admin-charts">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Analytics & Charts</div>
+          <div class="page-subtitle">Interactive attendance and leave overview</div>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="refreshFromSheet().then(()=>renderAllCharts())">🔄 Refresh Data</button>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:20px;">
+        <!-- Attendance Donut -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Today's Attendance Status</div>
+            <div style="font-size:12px;color:var(--muted);" id="chart-att-time">–</div>
+          </div>
+          <div class="card-body" style="display:flex;align-items:center;gap:28px;">
+            <canvas id="chart-attendance-donut" width="180" height="180" style="flex-shrink:0;"></canvas>
+            <div id="chart-att-legend" style="flex:1;"></div>
+          </div>
+        </div>
+        <!-- Leave Usage Bar -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Leave Usage by Type</div>
+            <div style="font-size:12px;color:var(--muted);">Total used across all employees</div>
+          </div>
+          <div class="card-body">
+            <canvas id="chart-leave-bar" width="400" height="180"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:20px;">
+        <!-- Salary Distribution Bar -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Salary Distribution by Department</div>
+          </div>
+          <div class="card-body">
+            <canvas id="chart-salary-dept" width="400" height="220"></canvas>
+          </div>
+        </div>
+        <!-- Leave per Employee Horizontal Bar -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Top Leave Takers</div>
+            <div style="font-size:12px;color:var(--muted);">Total days used per employee</div>
+          </div>
+          <div class="card-body" style="overflow-y:auto;max-height:260px;">
+            <div id="chart-top-leaves"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Today login chart -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Today Login Times</div>
+          <div style="font-size:12px;color:var(--muted);">Login time by employee</div>
+        </div>
+        <div class="card-body" style="overflow-x:auto;">
+          <canvas id="chart-login-bar" width="900" height="240"></canvas>
+        </div>
+      </div>
+
+      <!-- Dept attendance heatmap -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Attendance by Department</div>
+          <div style="font-size:12px;color:var(--muted);">Sign-in coverage today</div>
+        </div>
+        <div class="card-body">
+          <div id="chart-dept-attendance" style="display:grid;gap:10px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ADMIN – APPROVALS ── -->
+    <div class="page" id="page-approvals">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Leave Approvals</div>
+          <div class="page-subtitle">Review & approve pending requests</div>
+        </div>
+      </div>
+      <div class="tab-pills">
+        <div class="tab-pill active" onclick="switchApprovalTab('pending',this)">Pending <span id="pending-count-badge" style="background:var(--accent);color:white;border-radius:20px;padding:1px 7px;font-size:11px;margin-left:4px;">2</span></div>
+        <div class="tab-pill" onclick="switchApprovalTab('approved',this)">Approved</div>
+        <div class="tab-pill" onclick="switchApprovalTab('rejected',this)">Rejected</div>
+      </div>
+      <div id="approvals-body"></div>
+    </div>
+
+  </div><!-- /main-content -->
+</div><!-- /app -->
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal-box">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">Details</div>
+      <button class="modal-close" onclick="closeModalDirect()">✕</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+// ── roundRect polyfill for older browsers ──
+if (!CanvasRenderingContext2D.prototype.roundRect) {
+  CanvasRenderingContext2D.prototype.roundRect = function(x,y,w,h,r) {
+    if (typeof r === 'number') r = [r,r,r,r];
+    const [tl=0,tr=0,br=0,bl=0] = r;
+    this.moveTo(x+tl, y);
+    this.lineTo(x+w-tr, y);
+    this.quadraticCurveTo(x+w, y, x+w, y+tr);
+    this.lineTo(x+w, y+h-br);
+    this.quadraticCurveTo(x+w, y+h, x+w-br, y+h);
+    this.lineTo(x+bl, y+h);
+    this.quadraticCurveTo(x, y+h, x, y+h-bl);
+    this.lineTo(x, y+tl);
+    this.quadraticCurveTo(x, y, x+tl, y);
+    this.closePath();
+    return this;
+  };
+}
+
+// ── GOOGLE SHEETS API ──
+const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbzePOZr2THMHNLEOYhxD2wDCgy8T_Rc5LQQhTB68RCtYyC2MZ6UwA9QJxLHq5rSoSnK/exec";
+// ── Multi-sheet actions: getAll, attendance, submitLeave, approveLeave, rejectLeave, getLeaves, getMonthlySummary
+
+// Live data loaded from sheet (populated on login)
+let EMPLOYEES = [];
+
+const LEAVE_ENTITLEMENT = { CL:10, SL:8, AL:14, CPL:3 };
+
+// ── AUTH: resolved dynamically from Google Sheet secret column ──
+// No hardcoded credentials — login uses Secret (col 4) from the sheet.
+// Admin = empId 15 (Mujtaba Ahmed), Managers = empIds 4,7,10,14,24
+const ADMIN_EMP_ID   = 15;
+const MANAGER_EMP_IDS = [4, 7, 10, 14, 24];
+
+const SALARY_MAP = {
+  "Executive": 45000,
+  "Sr. Executive": 60000,
+  "Sr. Executive Audit": 60000,
+  "Manager": 90000,
+  "Sr. Manager": 110000,
+  "Web Developer": 70000,
+  "Designer": 55000,
+  "IT & Telecom Engineer": 65000,
+  "Sr. Manager IT": 115000,
+};
+
+// ── STATE ──
+let currentUser    = null;
+let clockedIn      = false;
+let clockInTime    = null;
+let clockOutTime   = null;
+let leaveRequests  = [];   // loaded from sheet via getLeaves
+let monthlySummary = [];   // loaded from sheet via getMonthlySummary
+let selectedLeaveType = 'CL';
+const LATE_CUTOFF_MINS = 9 * 60 + 30; // 09:30 AM
+
+// ── Helpers ──
+function todayISO() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function currentMonth() { return todayISO().substring(0,7); }
+function fmtDate(iso) {
+  if (!iso) return '–';
+  const d = new Date(iso + 'T00:00:00');
+  return d.toLocaleDateString('en-US',{month:'short', day:'numeric', year:'numeric'});
+}
+
+// Compute totals for current employee from leaveRequests (approved only, this year)
+function computeEmpLeaveTotals(empId) {
+  const year = new Date().getFullYear().toString();
+  const approved = leaveRequests.filter(r =>
+    r.empId === empId && r.status === 'Approved' && String(r.from).startsWith(year)
+  );
+  const cl  = approved.filter(r=>r.type==='CL').reduce((s,r)=>s+r.days,0);
+  const sl  = approved.filter(r=>r.type==='SL').reduce((s,r)=>s+r.days,0);
+  const al  = approved.filter(r=>r.type==='AL').reduce((s,r)=>s+r.days,0);
+  const cpl = approved.filter(r=>r.type==='CPL').reduce((s,r)=>s+r.days,0);
+  const lwp = approved.filter(r=>r.type==='LWP').reduce((s,r)=>s+r.days,0);
+  // Late from monthlySummary
+  const late= monthlySummary.filter(m=>m.empId===empId).reduce((s,m)=>s+m.late,0);
+  const total = cl+sl+al+cpl+lwp;
+  return { cl, sl, al, cpl, lwp, late, total,
+    clRem: Math.max(0,10-cl), slRem: Math.max(0,8-sl),
+    alRem: Math.max(0,14-al), cplRem: Math.max(0,3-cpl) };
+}
+
+// ── FETCH EMPLOYEES FROM GOOGLE SHEETS ──
+// ── JSONP loader — bypasses CORS entirely ──
+function loadViaJsonp(url) {
+  return new Promise((resolve, reject) => {
+    const cbName = '__gs_cb_' + Date.now();
+    const script = document.createElement('script');
+    const timer  = setTimeout(() => {
+      cleanup();
+      reject(new Error('Request timed out after 15s. Check your Apps Script URL and deployment.'));
+    }, 15000);
+
+    function cleanup() {
+      clearTimeout(timer);
+      delete window[cbName];
+      if (script.parentNode) script.parentNode.removeChild(script);
+    }
+
+    window[cbName] = function(data) {
+      cleanup();
+      resolve(data);
+    };
+
+    script.onerror = function() {
+      cleanup();
+      reject(new Error('Script load failed. Apps Script URL may be incorrect or not deployed.'));
+    };
+
+    script.src = url + (url.includes('?') ? '&' : '?') + 'callback=' + cbName;
+    document.head.appendChild(script);
+  });
+}
+
+// ── Write attendance via JSONP too (GET params) ──
+function writeViaJsonp(url) {
+  return new Promise((resolve) => {
+    const cbName = '__gs_write_' + Date.now();
+    const script = document.createElement('script');
+    const timer  = setTimeout(() => {
+      cleanup();
+      resolve({ status: 'timeout' });
+    }, 10000);
+
+    function cleanup() {
+      clearTimeout(timer);
+      delete window[cbName];
+      if (script.parentNode) script.parentNode.removeChild(script);
+    }
+
+    window[cbName] = function(data) {
+      cleanup();
+      resolve(data);
+    };
+
+    script.onerror = function() {
+      cleanup();
+      resolve({ status: 'error', message: 'Script load error' });
+    };
+
+    script.src = url + '&callback=' + cbName;
+    document.head.appendChild(script);
+  });
+}
+
+// ── SHEET ACTION HELPERS ──
+async function sheetAction(params) {
+  return new Promise((resolve) => {
+    const cbName = '__gs_act_' + Date.now();
+    const script = document.createElement('script');
+    const timer  = setTimeout(() => {
+      cleanup();
+      resolve({ status: 'timeout' });
+    }, 15000);
+    function cleanup() {
+      clearTimeout(timer);
+      delete window[cbName];
+      if (script.parentNode) script.parentNode.removeChild(script);
+    }
+    window[cbName] = (data) => { cleanup(); resolve(data); };
+    script.onerror = () => { cleanup(); resolve({ status: 'error' }); };
+    const qs = Object.entries(params).map(([k,v]) => k+'='+encodeURIComponent(v)).join('&');
+    script.src = SHEET_API_URL + '?' + qs + '&callback=' + cbName;
+    document.head.appendChild(script);
+  });
+}
+
+async function loadLeavesFromSheet(empId) {
+  const params = { action: 'getLeaves' };
+  if (empId) params.empId = empId;
+  const res = await sheetAction(params);
+  if (res.status === 'ok' && Array.isArray(res.leaves)) {
+    leaveRequests = res.leaves;
+  }
+}
+
+async function loadMonthlySummaryFromSheet(empId) {
+  const params = { action: 'getMonthlySummary' };
+  if (empId) params.empId = empId;
+  const res = await sheetAction(params);
+  if (res.status === 'ok' && Array.isArray(res.summary)) {
+    monthlySummary = res.summary;
+  }
+}
+
+// Convert whatever Google Sheets returns for a time cell → "HH:MM AM/PM" string
+function sheetTimeToString(val) {
+  if (!val && val !== 0) return '';
+  const s = String(val).trim();
+  if (s === '' || s === '0') return '';
+
+  // Already a clean time string like "09:05 AM"
+  if (/^\d{1,2}:\d{2}\s*(AM|PM)$/i.test(s)) return s;
+
+  // ISO date string from JSONP: "1899-12-30T21:04:00.000Z"
+  if (s.includes('T')) {
+    try {
+      const d = new Date(s);
+      // Sheets epoch is 1899-12-30, so hours/minutes are the actual time
+      // But JSONP serializes as UTC, so use UTC hours/minutes
+      let h = d.getUTCHours(), m = d.getUTCMinutes();
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return h + ':' + String(m).padStart(2,'0') + ' ' + ampm;
+    } catch(e) { return ''; }
+  }
+
+  // Decimal fraction (Sheets internal time: 0.0–1.0)
+  const num = parseFloat(s);
+  if (!isNaN(num) && num >= 0 && num < 1) {
+    const totalMins = Math.round(num * 24 * 60);
+    let h = Math.floor(totalMins / 60), m = totalMins % 60;
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    return h + ':' + String(m).padStart(2,'0') + ' ' + ampm;
+  }
+
+  return s; // fallback: return as-is
+}
+
+function parseSheetRows(rows) {
+  const dataRows = rows.filter(r => r[0] && typeof r[0] === 'number');
+  if (dataRows.length === 0) throw new Error('No employee rows found in sheet.');
+
+  // ── Auto-detect column layout from header row ──
+  // Find header row (first non-data row that has text)
+  const headerRow = rows.find(r => !r[0] || typeof r[0] !== 'number');
+  let COL = {};
+
+  if (headerRow) {
+    headerRow.forEach((h, i) => {
+      const key = String(h).toLowerCase().replace(/[^a-z0-9]/g,'');
+      if (key.includes('signin') || key === 'signin')            COL.signIn     = i;
+      else if (key.includes('signout') || key === 'signout')     COL.signOut    = i;
+      else if (key.includes('secret'))                           COL.secret     = i;
+      else if (key.includes('salary'))                           COL.salary     = i;
+      else if (key.includes('commission') || key.includes('comm')) COL.commission = i;
+      else if (key === 'cltotal' || key === 'cl')                COL.cl         = i;
+      else if (key === 'sltotal' || key === 'sl')                COL.sl         = i;
+      else if (key === 'altotal' || key === 'al')                COL.al         = i;
+      else if (key === 'cpltotal' || key === 'cpl')              COL.cpl        = i;
+      else if (key === 'ltotal' || key === 'l')                  COL.l          = i;
+      else if (key === 'total')                                  COL.total      = i;
+    });
+  }
+
+  // Fallbacks — support BOTH old layout and new template layout
+  // Old: SignIn=4,SignOut=5,Secret=6,Salary=7,Comm=8,CL=9,SL=10,AL=11,CPL=12,L=13,Total=14
+  // New: Secret=4,Salary=5,Comm=6,SignIn=7,SignOut=8,CL=9,SL=10,AL=11,CPL=12,L=13,Total=14
+  // Detect which layout by checking if r[4] looks like a time or a secret code
+  const sampleRow = dataRows[0];
+  const col4val   = String(sampleRow[4] || '').trim();
+  const isOldLayout = col4val === '' || /^\d{1,2}:\d{2}\s*(AM|PM)$/i.test(col4val) || col4val.toLowerCase().startsWith('sec');
+
+  if (Object.keys(COL).length < 3) {
+    // Auto-detection from header failed, use position-based fallback
+    if (isOldLayout && col4val.toLowerCase().startsWith('sec')) {
+      // NEW template: Secret=4,Salary=5,Comm=6,SignIn=7,SignOut=8
+      COL = { secret:4, salary:5, commission:6, signIn:7, signOut:8, cl:9, sl:10, al:11, cpl:12, l:13, total:14 };
+    } else {
+      // OLD sheet:    SignIn=4,SignOut=5,Secret=6,Salary=7,Comm=8
+      COL = { signIn:4, signOut:5, secret:6, salary:7, commission:8, cl:9, sl:10, al:11, cpl:12, l:13, total:14 };
+    }
+  }
+
+  console.log('HR Portal: detected column layout →', JSON.stringify(COL));
+
+  EMPLOYEES.length = 0;
+  for (const r of dataRows) {
+    const signIn     = sheetTimeToString(COL.signIn     != null ? r[COL.signIn]     : '');
+    const signOut    = sheetTimeToString(COL.signOut    != null ? r[COL.signOut]    : '');
+    const secret     = String(COL.secret     != null ? r[COL.secret]     : '').trim();
+    const salary     = Number(COL.salary     != null ? r[COL.salary]     : 0) || 0;
+    const commission = Number(COL.commission != null ? r[COL.commission] : 0) || 0;
+    const cl         = Number(COL.cl         != null ? r[COL.cl]         : 0) || 0;
+    const sl         = Number(COL.sl         != null ? r[COL.sl]         : 0) || 0;
+    const al         = Number(COL.al         != null ? r[COL.al]         : 0) || 0;
+    const cpl        = Number(COL.cpl        != null ? r[COL.cpl]        : 0) || 0;
+    const l          = Number(COL.l          != null ? r[COL.l]          : 0) || 0;
+    const sheetTotal = Number(COL.total      != null ? r[COL.total]      : 0);
+    const total      = (!isNaN(sheetTotal) && sheetTotal > 0) ? sheetTotal : (cl+sl+al+cpl+l);
+
+    EMPLOYEES.push({
+      id:          Number(r[0]),
+      name:        String(r[1]).trim(),
+      designation: String(r[2]).trim(),
+      dept:        String(r[3]).trim(),
+      signIn, signOut, secret, salary, commission, cl, sl, al, cpl, l, total,
+    });
+  }
+}
+
+async function fetchEmployeesFromSheet() {
+  showLoadingOverlay('Connecting to Google Sheets…');
+  try {
+    const rows = await loadViaJsonp(SHEET_API_URL);
+    if (!Array.isArray(rows)) throw new Error('Unexpected response: ' + JSON.stringify(rows).slice(0,120));
+    parseSheetRows(rows);
+    hideLoadingOverlay();
+    return true;
+  } catch(err) {
+    console.error('fetchEmployeesFromSheet:', err);
+    hideLoadingOverlay();
+    showSheetError(err.message);
+    return false;
+  }
+}
+
+function showLoadingOverlay(msg) {
+  let el = document.getElementById('loading-overlay');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'loading-overlay';
+    el.style.cssText = 'position:fixed;inset:0;background:rgba(13,15,20,0.7);z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;color:white;font-family:"DM Sans",sans-serif;gap:14px;backdrop-filter:blur(4px);';
+    el.innerHTML = `<div style="width:40px;height:40px;border:3px solid rgba(255,255,255,0.2);border-top-color:white;border-radius:50%;animation:spin 0.8s linear infinite;"></div><div id="loading-msg" style="font-size:14px;opacity:0.8;"></div>`;
+    document.head.insertAdjacentHTML('beforeend','<style>@keyframes spin{to{transform:rotate(360deg)}}</style>');
+    document.body.appendChild(el);
+  }
+  document.getElementById('loading-msg').textContent = msg;
+  el.style.display = 'flex';
+}
+function hideLoadingOverlay() {
+  const el = document.getElementById('loading-overlay');
+  if (el) el.style.display = 'none';
+}
+function showSheetError(msg) {
+  const errDiv = document.getElementById('sheet-error');
+  if (!errDiv) return;
+  errDiv.style.display = 'block';
+  // Show specific error details + checklist
+  errDiv.innerHTML = `
+    <div style="font-weight:600;margin-bottom:8px;">⚠️ Could not load Google Sheet</div>
+    <div style="font-size:12px;color:#c84b2f;margin-bottom:8px;word-break:break-all;">${msg || 'Unknown error'}</div>
+    <div style="font-size:12px;color:#555;line-height:1.8;">
+      <b>Checklist:</b><br>
+      ✅ Apps Script deployed as <b>Web App</b><br>
+      ✅ Execute as: <b>Me</b><br>
+      ✅ Who has access: <b>Anyone</b><br>
+      ✅ After editing code → <b>New Version</b> deployed<br>
+      ✅ Sheet tab name is <b>Sheet1</b><br><br>
+      <a href="${SHEET_API_URL}" target="_blank" 
+         style="color:#2f6bc8;text-decoration:underline;font-size:12px;">
+        🔗 Test your Apps Script URL directly
+      </a>
+    </div>`;
+}
+
+// ── CLOCK ──
+function updateClock() {
+  const now = new Date();
+  const t = now.toLocaleTimeString('en-US', { hour12: false });
+  const d = now.toLocaleDateString('en-US', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+  const el1 = document.getElementById('clock-display');
+  const el2 = document.getElementById('clock-date');
+  const el3 = document.getElementById('clock-display-main');
+  const el4 = document.getElementById('clock-date-main');
+  if (el1) el1.textContent = t;
+  if (el2) el2.textContent = d;
+  if (el3) el3.textContent = t;
+  if (el4) el4.textContent = d;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ── LOGIN ──
+function fillLogin(secret) {
+  document.getElementById('login-user').value = secret;
+}
+
+async function doLogin() {
+  const secretInput = document.getElementById('login-user').value.trim();
+  document.getElementById('login-error').style.display = 'none';
+  document.getElementById('sheet-error').style.display = 'none';
+
+  // Fetch fresh data from Google Sheets first
+  const ok = await fetchEmployeesFromSheet();
+  if (!ok) return;
+
+  // Debug: log what secrets were loaded (visible in browser console)
+  console.log('HR Portal: loaded', EMPLOYEES.length, 'employees');
+  console.log('HR Portal: secrets found →', EMPLOYEES.map(e => e.id + ':' + e.secret).join(', '));
+  console.log('HR Portal: you entered →', JSON.stringify(secretInput));
+
+  // Find employee whose secret matches input (case-insensitive trim)
+  const emp = EMPLOYEES.find(e => String(e.secret).trim().toLowerCase() === secretInput.toLowerCase());
+  if (!emp) {
+    // Show helpful debug info
+    const knownSecrets = EMPLOYEES.filter(e=>e.secret).map(e=>e.secret).slice(0,3).join(', ');
+    document.getElementById('login-error').style.display = 'block';
+    document.getElementById('login-error').textContent = 'Invalid secret code. Loaded ' + EMPLOYEES.length + ' employees. Check browser console (F12) for details. Sample secrets: ' + (knownSecrets||'none loaded');
+    return;
+  }
+
+  // Determine role from emp ID
+  let role = 'employee';
+  if (emp.id === ADMIN_EMP_ID) role = 'admin';
+  else if (MANAGER_EMP_IDS.includes(emp.id)) role = 'manager';
+
+  currentUser = { empId: emp.id, role, emp };
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  if (role === 'admin') document.body.classList.add('is-admin');
+
+  // Load leaves and monthly summary from sheet (persistent data)
+  showLoadingOverlay('Loading your records…');
+  const adminOrMgr = (role === 'admin' || role === 'manager');
+  await Promise.all([
+    loadLeavesFromSheet(adminOrMgr ? null : emp.id),
+    loadMonthlySummaryFromSheet(adminOrMgr ? null : emp.id),
+  ]);
+  hideLoadingOverlay();
+  setupUI();
+}
+function doLogout() {
+  currentUser = null;
+  document.body.classList.remove('is-admin');
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('login-user').value = '';
+  showPage('dashboard');
+}
+
+// ── SETUP ──
+function setupUI() {
+  const emp = currentUser.emp;
+  // Sidebar
+  document.getElementById('sidebar-avatar').textContent = emp.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  document.getElementById('sidebar-name').textContent = emp.name;
+  document.getElementById('sidebar-role').textContent = emp.designation;
+  // Dashboard
+  document.getElementById('dash-name').textContent = emp.name.split(' ')[0];
+  // Live today's date
+  function updateDashDate() {
+    const d = new Date();
+    const dateStr = d.toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+    const el = document.getElementById('dash-date');
+    if (el) el.textContent = dateStr;
+  }
+  updateDashDate();
+  setInterval(updateDashDate, 60000); // update every minute
+  // Compute live leave totals from persistent sheet data
+  const lt = computeEmpLeaveTotals(emp.id);
+  const empTotal = lt.total;
+  const clRem = lt.clRem, slRem = lt.slRem, alRem = lt.alRem;
+  // Sync emp object for payslip/display
+  emp.cl = lt.cl; emp.sl = lt.sl; emp.al = lt.al;
+  emp.cpl = lt.cpl; emp.l = lt.late; emp.total = lt.total;
+
+  // Dashboard stat cards
+  // Dashboard stat cards
+  const grandEntitle = LEAVE_ENTITLEMENT.CL + LEAVE_ENTITLEMENT.SL + LEAVE_ENTITLEMENT.AL + LEAVE_ENTITLEMENT.CPL;
+  const grandRem     = Math.max(0, grandEntitle - empTotal);
+
+  document.getElementById('stat-cl').textContent     = emp.cl;
+  document.getElementById('stat-cl-rem').textContent = empTotal;
+  document.getElementById('stat-sl').textContent     = emp.sl;
+  document.getElementById('stat-al').textContent     = emp.al;
+
+  // Per-type remaining
+  const clMetaEl  = document.querySelector('#page-dashboard .stat-card.red .stat-meta');
+  const slMetaEl  = document.querySelector('#page-dashboard .stat-card.blue .stat-meta');
+  const alMetaEl  = document.querySelector('#page-dashboard .stat-card.gold .stat-meta');
+  if (clMetaEl)  clMetaEl.textContent = clRem + ' remaining';
+  if (slMetaEl)  slMetaEl.textContent = slRem + ' remaining';
+  if (alMetaEl)  alMetaEl.textContent = alRem + ' remaining';
+
+  // New stat IDs (if present in this build)
+  const siEl = document.getElementById('stat-sl-rem');
+  const aiEl = document.getElementById('stat-al-rem');
+  const tiEl = document.getElementById('stat-total-used');
+  const trEl = document.getElementById('stat-total-rem');
+  const teEl = document.getElementById('stat-total-entitle');
+  if (siEl) siEl.textContent = slRem + ' remaining';
+  if (aiEl) aiEl.textContent = alRem + ' remaining';
+  if (tiEl) tiEl.textContent = empTotal;
+  if (trEl) trEl.textContent = grandRem + ' remaining';
+  if (teEl) teEl.textContent = 'of ' + grandEntitle + ' total days';
+
+  // Leaves page
+  document.getElementById('lv-cl-used').textContent = emp.cl;
+  document.getElementById('lv-cl-rem').textContent  = clRem + ' remaining';
+  document.getElementById('lv-sl-used').textContent = emp.sl;
+  document.getElementById('lv-sl-rem').textContent  = slRem + ' remaining';
+  document.getElementById('lv-al-used').textContent = emp.al;
+  document.getElementById('lv-al-rem').textContent  = alRem + ' remaining';
+  document.getElementById('lv-total').textContent   = empTotal;
+  // Leave balance bars
+  renderLeaveBalanceBars();
+  renderEntitlement();
+  renderMyLeaves();
+  renderApplyBalance();
+  renderPayslip();
+  renderPolicyAccordion();
+  renderAttLog();
+  renderAdminTable();
+  renderAdminPayroll();
+  renderAdminMonthlyOverview();
+  renderMonthlyHistory();
+  renderApprovals();
+  // Pending dot
+  const pendingCount = leaveRequests.filter(r=>r.status==='Pending').length;
+  if (pendingCount > 0) {
+    document.getElementById('pending-dot').style.display = 'inline-block';
+    document.getElementById('pending-count-badge').textContent = pendingCount;
+  }
+  // Apply balance btn text (uses clRem/slRem/alRem already declared above)
+  document.getElementById('cl-bal-btn').textContent = clRem+' remaining';
+  document.getElementById('sl-bal-btn').textContent = slRem+' remaining';
+  document.getElementById('al-bal-btn').textContent = alRem+' remaining';
+}
+
+function renderLeaveBalanceBars() {
+  const emp = currentUser.emp;
+  const items = [
+    { label:'Casual Leave', used:emp.cl, total:LEAVE_ENTITLEMENT.CL, color:'#c84b2f' },
+    { label:'Sick Leave', used:emp.sl, total:LEAVE_ENTITLEMENT.SL, color:'#2f6bc8' },
+    { label:'Annual Leave', used:emp.al, total:LEAVE_ENTITLEMENT.AL, color:'#d4a843' },
+  ];
+  let html = '';
+  for (const it of items) {
+    const pct = Math.round((it.used/it.total)*100);
+    html += `<div class="leave-summary-row">
+      <div class="ls-type">${it.label}</div>
+      <div class="ls-bar-wrap">
+        <div class="ls-bar"><div class="ls-fill" style="width:${pct}%;background:${it.color};"></div></div>
+      </div>
+      <div class="ls-nums" style="color:${it.color};">${it.used}/${it.total}</div>
+    </div>`;
+  }
+  document.getElementById('leave-balance-bars').innerHTML = html;
+}
+
+function renderEntitlement() {
+  const emp = currentUser.emp;
+  const items = [
+    { type:'Casual Leave (CL)', total:10, used:emp.cl, color:'var(--accent)' },
+    { type:'Sick Leave (SL)', total:8, used:emp.sl, color:'var(--accent2)' },
+    { type:'Annual Leave (AL)', total:14, used:emp.al, color:'var(--gold)' },
+    { type:'Compensatory Leave (CPL)', total:3, used:emp.cpl, color:'var(--green)' },
+    { type:'Late Comer (L)', total:5, used:emp.l, color:'var(--muted)' },
+  ];
+  let html = '';
+  for (const it of items) {
+    const rem = it.total - it.used;
+    const pct = Math.min(100, Math.round((it.used/it.total)*100));
+    html += `<div style="margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;">
+        <span>${it.type}</span>
+        <span style="color:var(--muted);">${it.used} used · <strong style="color:${it.color}">${rem} left</strong> of ${it.total}</span>
+      </div>
+      <div class="leave-bar"><div class="leave-bar-fill" style="width:${pct}%;background:${it.color};"></div></div>
+    </div>`;
+  }
+  document.getElementById('entitlement-body').innerHTML = html;
+}
+
+function renderMyLeaves() {
+  const myLeaves = leaveRequests.filter(r => r.empId === currentUser.empId);
+  const tbody = document.getElementById('my-leaves-tbody');
+  const histTbody = document.getElementById('leave-history-tbody');
+  let html = '';
+  if (myLeaves.length === 0) {
+    html = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:20px;">No leave requests yet.</td></tr>';
+  } else {
+    for (const r of myLeaves) {
+      const badge = r.status === 'Approved' ? 'badge-green' : r.status === 'Rejected' ? 'badge-red' : 'badge-gold';
+      html += `<tr>
+        <td><span class="badge badge-blue">${r.type}</span></td>
+        <td>${r.from}</td>
+        <td>${r.to}</td>
+        <td>${r.days}</td>
+        <td>${r.reason}</td>
+        <td><span class="badge ${badge}">${r.status}</span></td>
+      </tr>`;
+    }
+  }
+  if (tbody) tbody.innerHTML = html;
+  let html2 = '';
+  if (myLeaves.length === 0) {
+    html2 = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px;">No leave history.</td></tr>';
+  } else {
+    for (const r of myLeaves) {
+      const badge = r.status === 'Approved' ? 'badge-green' : r.status === 'Rejected' ? 'badge-red' : 'badge-gold';
+      html2 += `<tr>
+        <td><span class="badge badge-blue">${r.type}</span></td>
+        <td>${r.from}</td>
+        <td>${r.to}</td>
+        <td>${r.days}</td>
+        <td>${r.reason}</td>
+        <td>${r.applied}</td>
+        <td><span class="badge ${badge}">${r.status}</span></td>
+      </tr>`;
+    }
+  }
+  if (histTbody) histTbody.innerHTML = html2;
+}
+
+function renderApplyBalance() {
+  const emp = currentUser.emp;
+  const items = [
+    { label:'Casual Leave', color:'#c84b2f', used:emp.cl, total:10 },
+    { label:'Sick Leave', color:'#2f6bc8', used:emp.sl, total:8 },
+    { label:'Annual Leave', color:'#d4a843', used:emp.al, total:14 },
+    { label:'Comp. Leave', color:'#2a7a4b', used:emp.cpl, total:3 },
+  ];
+  let html = '';
+  for (const it of items) {
+    const rem = it.total - it.used;
+    const pct = Math.round((it.used/it.total)*100);
+    html += `<div class="leave-bar-wrap" style="margin-bottom:12px;">
+      <div class="leave-bar-label"><span style="font-size:13px">${it.label}</span><span style="color:${it.color};font-weight:600">${rem} / ${it.total}</span></div>
+      <div class="leave-bar"><div class="leave-bar-fill" style="width:${pct}%;background:${it.color}"></div></div>
+    </div>`;
+  }
+  const el = document.getElementById('apply-balance-body');
+  if (el) el.innerHTML = html;
+}
+
+function renderPayslip() {
+  const emp = currentUser.emp;
+  const p = calcPayroll(emp);
+  const now = new Date();
+  const monthName = now.toLocaleDateString('en-US',{month:'long', year:'numeric'});
+  const todayStr  = now.toLocaleDateString('en-US',{month:'short', day:'numeric', year:'numeric'});
+
+  // Compute deductions from monthly summary
+  const thisMonthSummary = monthlySummary.find(m => m.empId === emp.id && String(m.month) === currentMonth());
+  const lwpDays    = thisMonthSummary?.lwp   || 0;
+  const lateDays   = thisMonthSummary?.late  || 0;
+  const clOver     = Math.max(0,(thisMonthSummary?.cl||0) - 10);
+  const slOver     = Math.max(0,(thisMonthSummary?.sl||0) - 8);
+  const dailyRate  = Math.round(p.basic / 22);
+  const lwpDeduct  = lwpDays  * dailyRate;
+  const clDeduct   = clOver   * dailyRate;
+  const slDeduct   = slOver   * dailyRate;
+  const totalDeduct= lwpDeduct + clDeduct + slDeduct;
+  const netAfterDeduct = p.net - totalDeduct;
+
+  const deductRows = [
+    lwpDays  > 0 ? `<div class="payslip-row"><span>Leave Without Pay (${lwpDays}d)</span><span class="deduction">– PKR ${lwpDeduct.toLocaleString()}</span></div>` : '<div class="payslip-row"><span>Leave Without Pay</span><span style="color:var(--muted);">PKR 0</span></div>',
+    clOver   > 0 ? `<div class="payslip-row"><span>Excess CL (${clOver}d over entitlement)</span><span class="deduction">– PKR ${clDeduct.toLocaleString()}</span></div>` : '',
+    slOver   > 0 ? `<div class="payslip-row"><span>Excess SL (${slOver}d over entitlement)</span><span class="deduction">– PKR ${slDeduct.toLocaleString()}</span></div>` : '',
+    lateDays > 0 ? `<div class="payslip-row"><span>Late Arrivals (${lateDays} days) ⚠️</span><span style="color:var(--gold);">noted</span></div>` : '',
+  ].filter(Boolean).join('') || '<div class="payslip-row"><span>No deductions this month</span><span style="color:var(--muted);">PKR 0</span></div>';
+
+  const commRow = p.commission > 0
+    ? `<div class="payslip-row" style="color:var(--green);">
+        <span>💰 Commission / Incentive</span>
+        <span style="font-weight:700;">+ PKR ${p.commission.toLocaleString()}</span>
+       </div>` : '';
+
+  const html = `
+    <div class="payslip-card" style="margin-bottom:20px;" id="payslip-printable">
+      <div class="payslip-header">
+        <div>
+          <div class="payslip-company">Company HR Portal</div>
+          <div class="payslip-period">${monthName} · Pay Period: 1–${now.toLocaleDateString('en-US',{month:'short'})} ${now.getDate()}, ${now.getFullYear()}</div>
+          <div style="margin-top:12px;font-size:12.5px;">
+            <div style="font-weight:600;">${emp.name}</div>
+            <div style="color:rgba(255,255,255,0.5);margin-top:2px;">${emp.designation} · ${emp.dept}</div>
+            <div style="color:rgba(255,255,255,0.4);margin-top:2px;font-size:11px;">Employee ID: #${emp.id}</div>
+          </div>
+        </div>
+        <div class="payslip-net">
+          <div class="payslip-net-label">Net Pay</div>
+          <div class="payslip-net-val">PKR ${netAfterDeduct.toLocaleString()}</div>
+          ${totalDeduct > 0 ? `<div style="font-size:11px;color:rgba(200,75,47,0.8);margin-top:2px;">– PKR ${totalDeduct.toLocaleString()} deducted</div>` : ""}
+          ${p.commission > 0 ? `<div style="font-size:11px;color:rgba(255,255,255,0.5);margin-top:4px;">incl. PKR ${p.commission.toLocaleString()} commission</div>` : ''}
+        </div>
+      </div>
+      <div class="payslip-body">
+        <div class="grid-2">
+          <div class="payslip-section">
+            <div class="payslip-section-title">Earnings</div>
+            <div class="payslip-row"><span>Basic Salary</span><span>PKR ${p.basic.toLocaleString()}</span></div>
+            <div class="payslip-row"><span>House Rent Allowance (45%)</span><span>PKR ${p.hra.toLocaleString()}</span></div>
+            <div class="payslip-row"><span>Medical Allowance (10%)</span><span>PKR ${p.med.toLocaleString()}</span></div>
+            <div class="payslip-row"><span>Conveyance (5%)</span><span>PKR ${p.conv.toLocaleString()}</span></div>
+            ${commRow}
+            <div class="payslip-row total"><span>Gross + Commission</span><span>PKR ${p.net.toLocaleString()}</span></div>
+          </div>
+          <div class="payslip-section">
+            <div class="payslip-section-title">Deductions</div>
+            \${deductRows}
+            <div class="payslip-row total"><span>Total Deductions</span>
+              <span \${totalDeduct>0?'class="deduction"':'style="color:var(--muted);"'}>
+                \${totalDeduct>0?'– PKR '+totalDeduct.toLocaleString():'PKR 0'}
+              </span>
+            </div>
+          </div>
+        </div>
+        <div style="border-top:2px solid var(--border);margin-top:10px;padding-top:14px;display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);">Net Salary (Take Home)</div>
+            <div style="font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--green);">PKR ${netAfterDeduct.toLocaleString()}</div>
+            ${totalDeduct>0?`<div style="font-size:12px;color:var(--accent);margin-top:4px;">After PKR ${totalDeduct.toLocaleString()} deductions</div>`:''}
+          </div>
+          <div style="text-align:right;font-size:12px;color:var(--muted);">
+            <div>Sign In: ${emp.signIn || '–'}</div>
+            <div>Sign Out: ${emp.signOut || '–'}</div>
+            <div>Leave Used: ${emp.cl+emp.sl+emp.al} days</div>
+            <div>Generated: ${todayStr}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  const el = document.getElementById('payslip-area');
+  if (el) el.innerHTML = html;
+}
+
+function renderPolicyAccordion() {
+  const policies = [
+    {
+      icon:'🏖', title:'Casual Leave (CL)', sub:'10 days per year',
+      body:`<p>Casual leave is granted for personal reasons and short-term needs.</p>
+      <ul>
+        <li>10 days per calendar year</li>
+        <li>Maximum 3 consecutive casual leaves at one time</li>
+        <li>Must be applied minimum 1 working day in advance</li>
+        <li>Unused CL does not carry forward to the next year</li>
+        <li>Cannot be combined with Annual Leave without Manager approval</li>
+      </ul>`
+    },
+    {
+      icon:'🏥', title:'Sick Leave (SL)', sub:'8 days per year',
+      body:`<p>Sick leave is provided for illness, injury, or medical appointments.</p>
+      <ul>
+        <li>8 days per calendar year</li>
+        <li>Can be applied retrospectively with a valid medical certificate (for 2+ days)</li>
+        <li>Medical certificate required for sick leave exceeding 2 consecutive days</li>
+        <li>Unused SL does not carry forward</li>
+        <li>Abuse of sick leave may result in disciplinary action</li>
+      </ul>`
+    },
+    {
+      icon:'✈️', title:'Annual Leave (AL)', sub:'14 days per year',
+      body:`<p>Annual leave is for rest, recreation, and extended absence.</p>
+      <ul>
+        <li>14 days per calendar year</li>
+        <li>Must be applied 3 working days in advance</li>
+        <li>Maximum 14 consecutive days at once</li>
+        <li>Up to 7 unused days can be carried forward to next year</li>
+        <li>Can be encashed upon resignation/termination</li>
+      </ul>`
+    },
+    {
+      icon:'🔄', title:'Compensatory Leave (CPL)', sub:'Earned by working holidays',
+      body:`<p>Compensatory leave is earned when an employee works on a public holiday or weekend as officially required.</p>
+      <ul>
+        <li>Must be approved by Manager before or on the day of work</li>
+        <li>Maximum 3 compensatory leaves can be accumulated at one time</li>
+        <li>Must be utilized within 60 days of earning</li>
+        <li>Cannot be encashed</li>
+      </ul>`
+    },
+    {
+      icon:'📋', title:'Leave Without Pay (LWP)', sub:'When all paid leaves are exhausted',
+      body:`<p>Leave Without Pay may be granted at the discretion of management when all paid leave entitlements are exhausted.</p>
+      <ul>
+        <li>Requires written application with valid reason</li>
+        <li>Salary deductions will apply: Basic + Allowances prorated per day</li>
+        <li>Max 30 days LWP in a calendar year</li>
+        <li>More than 30 days requires board approval</li>
+      </ul>`
+    },
+    {
+      icon:'🗓', title:'Public Holidays', sub:'As per government gazette',
+      body:`<p>Employees are entitled to all gazetted public holidays declared by the Government of Pakistan.</p>
+      <table class="policy-table">
+        <tr><th>Holiday</th><th>Approximate Date</th><th>Days</th></tr>
+        <tr><td>Eid ul Fitr</td><td>Late March / April</td><td>3 days</td></tr>
+        <tr><td>Eid ul Adha</td><td>June / July</td><td>3 days</td></tr>
+        <tr><td>Independence Day</td><td>14 August</td><td>1 day</td></tr>
+        <tr><td>Pakistan Day</td><td>23 March</td><td>1 day</td></tr>
+        <tr><td>Labour Day</td><td>1 May</td><td>1 day</td></tr>
+        <tr><td>Other Gazetted Holidays</td><td>As announced</td><td>Variable</td></tr>
+      </table>`
+    },
+    {
+      icon:'⚠️', title:'Unauthorized Absence', sub:'Policy for unapproved leave',
+      body:`<p>Absence without prior approval or notification is treated as unauthorized and may result in disciplinary action.</p>
+      <ul>
+        <li>Salary deduction for each day of unauthorized absence</li>
+        <li>Warning letter issued for first instance</li>
+        <li>Final warning for second instance</li>
+        <li>Termination may result from repeated unauthorized absence</li>
+        <li>Always inform your manager or HR before or on the day of absence</li>
+      </ul>`
+    },
+  ];
+  let html = '';
+  for (let i = 0; i < policies.length; i++) {
+    const p = policies[i];
+    html += `<div class="policy-item" id="pol-${i}">
+      <div class="policy-header" onclick="togglePolicy(${i})">
+        <div class="policy-header-left">
+          <div class="policy-icon">${p.icon}</div>
+          <div>
+            <div class="policy-title">${p.title}</div>
+            <div class="policy-subtitle">${p.sub}</div>
+          </div>
+        </div>
+        <div class="policy-chevron">▼</div>
+      </div>
+      <div class="policy-body">${p.body}</div>
+    </div>`;
+  }
+  const el = document.getElementById('policy-accordion');
+  if (el) el.innerHTML = html;
+}
+
+function togglePolicy(i) {
+  const el = document.getElementById('pol-'+i);
+  el.classList.toggle('open');
+}
+
+function renderAttLog() {
+  const emp = currentUser ? currentUser.emp : null;
+  const now = new Date();
+
+  // Format today's date label
+  const todayLabel = now.toLocaleDateString('en-US',{month:'short', day:'numeric'});
+  const todayFull  = now.toLocaleDateString('en-US',{weekday:'short', month:'short', day:'numeric', year:'numeric'});
+
+  const todayIn  = emp ? (emp.signIn  || clockInTime  || '') : '';
+  const todayOut = emp ? (emp.signOut || clockOutTime || '') : '';
+  const todayHrs = calcHours(todayIn, todayOut);
+  const todayStatus = todayIn ? 'p' : '–';
+
+  // Build previous days note (static samples + today from sheet)
+  const entries = [
+    { date:'May 1',  status:'p', inT:'09:02 AM', outT:'06:15 PM', hrs:'9h 13m' },
+    { date:'May 2',  status:'p', inT:'08:55 AM', outT:'06:05 PM', hrs:'9h 10m' },
+    { date:'May 3',  status:'p', inT:'09:10 AM', outT:'06:20 PM', hrs:'9h 10m' },
+    { date:todayLabel + ' (Today)', status:todayStatus,
+      inT:  todayIn  || 'Not yet',
+      outT: todayOut || '–',
+      hrs:  todayHrs || (todayIn ? 'In progress' : '–')
+    },
+  ];
+
+  let html = `<div style="font-size:11px;color:var(--muted);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.07em;">Today is ${todayFull}</div>`;
+  for (const e of entries) {
+    const icon = e.status === 'p' ? '✓' : e.status === 'l' ? 'L' : '–';
+    const isToday = e.date.includes('Today');
+    html += `<div class="att-row" ${isToday ? 'style="background:rgba(42,122,75,0.04);border-radius:8px;padding:6px 8px;"' : ''}>
+      <div class="att-date" style="${isToday?'font-weight:700;color:var(--ink);':''}">${e.date}</div>
+      <div class="att-status ${e.status}">${icon}</div>
+      <div class="att-times">${e.inT}${e.outT && e.outT!=='–' ? ' → '+e.outT : ''}</div>
+      <div class="att-hrs">${e.hrs}</div>
+    </div>`;
+  }
+  const el = document.getElementById('att-log-body');
+  if (el) el.innerHTML = html;
+}
+
+function calcHours(inT, outT) {
+  if (!inT || !outT || inT==='' || outT==='') return null;
+  try {
+    const toMins = s => {
+      if (!s || typeof s !== 'string') return NaN;
+      const clean = s.trim();
+      if (!clean) return NaN;
+      const isPM = /pm/i.test(clean), isAM = /am/i.test(clean);
+      const timePart = clean.replace(/\s*(am|pm)/i,'').trim();
+      const parts = timePart.split(':').map(Number);
+      if (parts.length < 2 || isNaN(parts[0]) || isNaN(parts[1])) return NaN;
+      let h = parts[0], m = parts[1];
+      if (isPM && h!==12) h+=12;
+      if (isAM && h===12) h=0;
+      return h*60+m;
+    };
+    const start = toMins(inT), end = toMins(outT);
+    if (isNaN(start) || isNaN(end)) return null;
+    const diff = end - start;
+    if (diff <= 0) return null;
+    return Math.floor(diff/60)+'h '+String(diff%60).padStart(2,'0')+'m';
+  } catch(e){ return null; }
+}
+
+function renderAdminTable() {
+  renderAdminAttendance();
+  renderAdminLeaves();
+}
+
+function renderAdminAttendance() {
+  const tbody = document.getElementById('admin-att-tbody');
+  if (!tbody) return;
+  const signedIn  = EMPLOYEES.filter(e => e.signIn  && e.signIn!=='').length;
+  const signedOut = EMPLOYEES.filter(e => e.signOut && e.signOut!=='').length;
+  const notIn     = EMPLOYEES.filter(e => !e.signIn || e.signIn==='').length;
+  const siEl=document.getElementById('att-signed-in');
+  const soEl=document.getElementById('att-signed-out');
+  const niEl=document.getElementById('att-not-in');
+  const teEl=document.getElementById('att-total-emp');
+  if(siEl) siEl.textContent=signedIn;
+  if(soEl) soEl.textContent=signedOut;
+  if(niEl) niEl.textContent=notIn;
+  if(teEl) teEl.textContent=EMPLOYEES.length;
+  const lrEl=document.getElementById('att-last-refresh');
+  if(lrEl) lrEl.textContent='Last refreshed: '+new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+  let html='';
+  for(const e of EMPLOYEES){
+    const hrs=calcHours(e.signIn,e.signOut);
+    let statusBadge, statusClass;
+    if(!e.signIn||e.signIn===''){statusBadge='Not In';statusClass='badge-gray';}
+    else if(e.signIn&&(!e.signOut||e.signOut==='')){statusBadge='🟢 Present';statusClass='badge-green';}
+    else{statusBadge='✅ Done';statusClass='badge-blue';}
+    const inVal  = e.signIn  && e.signIn!==''  ? `<strong style="color:var(--green);font-size:13px;">${e.signIn}</strong>`  : `<span style="color:var(--muted);">–</span>`;
+    const outVal = e.signOut && e.signOut!=='' ? `<strong style="color:var(--accent2);font-size:13px;">${e.signOut}</strong>` : `<span style="color:var(--muted);">–</span>`;
+    html+=`<tr>
+      <td style="color:var(--muted);font-size:12px;">${e.id}</td>
+      <td><strong>${e.name}</strong><div style="font-size:11px;color:var(--muted);">${e.designation}</div></td>
+      <td><span class="badge badge-gray">${e.dept}</span></td>
+      <td>${inVal}</td>
+      <td>${outVal}</td>
+      <td style="font-size:12px;color:var(--muted);">${hrs||'–'}</td>
+      <td><span class="badge ${statusClass}">${statusBadge}</span></td>
+    </tr>`;
+  }
+  tbody.innerHTML=html;
+}
+
+function renderAdminLeaves() {
+  const tbody=document.getElementById('admin-emp-tbody');
+  if(!tbody) return;
+  const grandEnt=LEAVE_ENTITLEMENT.CL+LEAVE_ENTITLEMENT.SL+LEAVE_ENTITLEMENT.AL+LEAVE_ENTITLEMENT.CPL;
+  let html='';
+  for(const e of EMPLOYEES){
+    const total=(e.total!==undefined&&e.total!==null)?e.total:(e.cl+e.sl+e.al+e.cpl+e.l);
+    const rem=grandEnt-total;
+    html+=`<tr>
+      <td style="color:var(--muted);font-size:12px;">${e.id}</td>
+      <td><strong>${e.name}</strong><div style="font-size:11px;color:var(--muted);">${e.designation}</div></td>
+      <td><span class="badge badge-gray">${e.dept}</span></td>
+      <td style="font-size:12px;">PKR ${(e.salary||0).toLocaleString()}</td>
+      <td>${e.cl}</td><td>${e.sl}</td><td>${e.al}</td>
+      <td><strong>${total}</strong></td>
+      <td><span class="badge ${rem>10?'badge-green':rem>5?'badge-gold':'badge-red'}">${rem>=0?rem:0} left</span></td>
+    </tr>`;
+  }
+  tbody.innerHTML=html;
+}
+
+function switchAdminTab(id, el) {
+  document.querySelectorAll('#page-admin .tab-pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('#page-admin .tab-content').forEach(t=>t.classList.remove('active'));
+  document.getElementById('admin-tab-'+id).classList.add('active');
+}
+
+function filterEmployees() {
+  const q=document.getElementById('emp-search').value.toLowerCase();
+  // filter both tables
+  document.querySelectorAll('#admin-att-tbody tr').forEach(row=>{
+    row.style.display=row.textContent.toLowerCase().includes(q)?'':'none';
+  });
+  document.querySelectorAll('#admin-emp-tbody tr').forEach(row=>{
+    row.style.display=row.textContent.toLowerCase().includes(q)?'':'none';
+  });
+}
+
+function renderApprovals() {
+  const el = document.getElementById('approvals-body');
+  if (!el) return;
+  const pending = leaveRequests.filter(r => r.status === 'Pending');
+  if (pending.length === 0) {
+    el.innerHTML = `<div class="card"><div class="card-body" style="text-align:center;color:var(--muted);padding:32px;">✅ No pending approvals</div></div>`;
+    return;
+  }
+  let html = '';
+  for (const r of pending) {
+    const emp = EMPLOYEES.find(e => e.id === r.empId) || {};
+    html += `<div class="card" style="margin-bottom:14px;">
+      <div class="card-body" style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
+        <div style="flex:1;">
+          <div style="font-weight:600;font-size:14px;">${emp.name || 'Unknown'}</div>
+          <div style="font-size:12px;color:var(--muted);">${emp.designation} · ${emp.dept}</div>
+          <div style="margin-top:6px;font-size:13px;">
+            <span class="badge badge-blue">${r.type}</span>
+            <span style="margin-left:8px;">${r.from} → ${r.to} (${r.days} day${r.days>1?'s':''})</span>
+          </div>
+          <div style="font-size:12.5px;color:var(--muted);margin-top:4px;">📝 ${r.reason}</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-green btn-sm" onclick="approveLeave(${r.id})">✓ Approve</button>
+          <button class="btn btn-accent btn-sm" onclick="rejectLeave(${r.id})">✗ Reject</button>
+        </div>
+      </div>
+    </div>`;
+  }
+  el.innerHTML = html;
+}
+
+// ── WRITE SIGN IN/OUT TO GOOGLE SHEET via JSONP ──
+async function writeAttendanceToSheet(empId, field, value) {
+  try {
+    const url = SHEET_API_URL
+      + '?action=attendance'
+      + '&empId=' + encodeURIComponent(empId)
+      + '&field='  + encodeURIComponent(field)
+      + '&value='  + encodeURIComponent(value);
+    const result = await writeViaJsonp(url);
+    console.log('Sheet write result:', result);
+    return result && result.status === 'ok';
+  } catch(err) {
+    console.warn('Sheet write failed:', err);
+    return false;
+  }
+}
+
+// ── CLOCK IN/OUT ──
+// ── Refresh dashboard attendance card from current emp data ──
+function refreshDashboardAttendance() {
+  const emp = currentUser.emp;
+  const inT  = emp.signIn  || '–';
+  const outT = emp.signOut || '–';
+
+  // Clock badge in dashboard
+  const badge = document.getElementById('clock-badge');
+  if (badge) {
+    if (emp.signIn && !emp.signOut) {
+      badge.textContent = '🟢 Clocked In – ' + inT;
+      badge.classList.add('in');
+    } else if (emp.signIn && emp.signOut) {
+      badge.textContent = '✅ Clocked Out – ' + outT;
+      badge.classList.remove('in');
+    }
+  }
+
+  // Today row under the clock card
+  const todayTimes = document.getElementById('today-times');
+  const todayIcon  = document.getElementById('today-status-icon');
+  if (emp.signIn) {
+    if (todayTimes) todayTimes.textContent = emp.signOut ? (inT + ' → ' + outT) : ('Clocked in at ' + inT);
+    if (todayIcon)  { todayIcon.className = 'att-status p'; todayIcon.textContent = '✓'; }
+  }
+
+  // Attendance page message
+  const msgEl = document.getElementById('att-clock-msg');
+  if (msgEl) {
+    if (emp.signIn && emp.signOut)  msgEl.textContent = '✅ Signed in ' + inT + ' · Signed out ' + outT;
+    else if (emp.signIn)            msgEl.textContent = '✅ Clocked in at ' + inT;
+  }
+
+  // Refresh att log and admin table
+  renderAttLog();
+  renderAdminTable();
+}
+
+async function clockIn() {
+  // if (currentUser.emp.signIn && currentUser.emp.signIn !== '') {
+  //   showToast('Already clocked in at ' + currentUser.emp.signIn); return;
+  // }
+  const now = new Date();
+  clockInTime = now.toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit' });
+  currentUser.emp.signIn = clockInTime;
+  clockedIn = true;
+
+  // 1. Update UI immediately
+  refreshDashboardAttendance();
+  showToast('⏳ Saving to Google Sheet…');
+
+  // 2. Write to sheet
+  const ok = await writeAttendanceToSheet(currentUser.empId, 'signIn', clockInTime);
+  showToast(ok
+    ? '✅ Signed in at ' + clockInTime + ' — saved to sheet ✓'
+    : '✅ Signed in at ' + clockInTime + ' (sheet update failed — check Apps Script)');
+}
+
+async function clockOut() {
+  if (!currentUser.emp.signIn || currentUser.emp.signIn === '') {
+    showToast("You haven't clocked in yet."); return;
+  }
+  if (currentUser.emp.signOut && currentUser.emp.signOut !== '') {
+    showToast('Already clocked out at ' + currentUser.emp.signOut); return;
+  }
+  const now = new Date();
+  clockOutTime = now.toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit' });
+  currentUser.emp.signOut = clockOutTime;
+  clockedIn = false;
+
+  // 1. Update UI immediately
+  refreshDashboardAttendance();
+  showToast('⏳ Saving to Google Sheet…');
+
+  // 2. Write to sheet
+  const ok = await writeAttendanceToSheet(currentUser.empId, 'signOut', clockOutTime);
+  showToast(ok
+    ? '👋 Signed out at ' + clockOutTime + ' — saved to sheet ✓'
+    : '👋 Signed out at ' + clockOutTime + ' (sheet update failed — check Apps Script)');
+}
+
+// ── LEAVE APPLICATION ──
+function selectLeaveType(el, type) {
+  document.querySelectorAll('.leave-type-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedLeaveType = type;
+  calcLeaveDays();
+}
+
+function calcLeaveDays() {
+  const from = document.getElementById('leave-from').value;
+  const to   = document.getElementById('leave-to').value;
+  if (!from || !to) return;
+  const d1 = new Date(from), d2 = new Date(to);
+  let days = 0;
+  for (let d = new Date(d1); d <= d2; d.setDate(d.getDate()+1)) {
+    const dow = d.getDay();
+    if (dow !== 0 && dow !== 6) days++;
+  }
+  document.getElementById('days-count').textContent = days;
+}
+
+async function submitLeave() {
+  const from   = document.getElementById('leave-from').value;
+  const to     = document.getElementById('leave-to').value;
+  const reason = document.getElementById('leave-reason').value.trim();
+  if (!from || !to) { showToast('❌ Please select dates'); return; }
+  if (!reason)      { showToast('❌ Please enter a reason'); return; }
+  const days = parseInt(document.getElementById('days-count').textContent) || 1;
+
+  showToast('⏳ Submitting leave…');
+  const res = await sheetAction({
+    action: 'submitLeave',
+    empId: currentUser.empId,
+    leaveType: selectedLeaveType,
+    fromDate: from,
+    toDate:   to,
+    days:     days,
+    reason:   encodeURIComponent(reason),
+  });
+
+  if (res.status === 'ok') {
+    // Add locally for instant UI update
+    leaveRequests.push({
+      id: res.id, empId: currentUser.empId,
+      type: selectedLeaveType, from, to, days,
+      reason, applied: todayISO(), status: 'Pending',
+      name: currentUser.emp.name, dept: currentUser.emp.dept,
+    });
+    document.getElementById('leave-from').value = '';
+    document.getElementById('leave-to').value = '';
+    document.getElementById('leave-reason').value = '';
+    document.getElementById('days-count').textContent = '0';
+    renderMyLeaves();
+    renderApprovals();
+    const pendingCount = leaveRequests.filter(r=>r.status==='Pending').length;
+    document.getElementById('pending-dot').style.display = pendingCount > 0 ? 'inline-block' : 'none';
+    document.getElementById('pending-count-badge').textContent = pendingCount;
+    showToast('✅ Leave submitted & saved to sheet!');
+    setTimeout(() => showPage('leaves'), 1200);
+  } else {
+    showToast('❌ Failed to submit: ' + (res.message||'unknown error'));
+  }
+}
+
+// ── APPROVALS ──
+async function approveLeave(id) {
+  const req = leaveRequests.find(r => r.id === id);
+  if (!req) return;
+  req.status = 'Approved';
+  renderApprovals(); renderMyLeaves();
+  showToast('⏳ Saving approval…');
+  const res = await sheetAction({ action:'approveLeave', leaveId: id });
+  if (res.status === 'ok') {
+    // Refresh monthly summary so totals update
+    await loadMonthlySummaryFromSheet(null);
+    renderAdminTable();
+    showToast('✅ Leave approved & sheet updated');
+  } else {
+    showToast('✅ Approved locally (sheet: ' + (res.message||'check script') + ')');
+  }
+}
+async function rejectLeave(id) {
+  const req = leaveRequests.find(r => r.id === id);
+  if (!req) return;
+  req.status = 'Rejected';
+  renderApprovals(); renderMyLeaves();
+  showToast('⏳ Saving rejection…');
+  const res = await sheetAction({ action:'rejectLeave', leaveId: id });
+  showToast(res.status==='ok' ? '❌ Leave rejected & sheet updated' : '❌ Rejected locally');
+}
+
+// ── TABS ──
+function switchPayrollTab(id, el) {
+  document.querySelectorAll('.tab-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('#page-payroll .tab-content').forEach(t => t.classList.remove('active'));
+  document.getElementById('payroll-'+id).classList.add('active');
+}
+function switchApprovalTab(id, el) {
+  document.querySelectorAll('#page-approvals .tab-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  // For demo, re-render approvals
+  renderApprovals();
+}
+
+// ── NAV ──
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const pageEl = document.getElementById('page-'+name);
+  if (!pageEl) return;
+  pageEl.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.textContent.trim().toLowerCase().includes(name.toLowerCase().replace('-','/')) ||
+        (name==='dashboard'     && n.textContent.includes('Dashboard')) ||
+        (name==='attendance'    && n.textContent.includes('Login')) ||
+        (name==='leaves'        && n.textContent.includes('My Leaves')) ||
+        (name==='apply'         && n.textContent.includes('Apply')) ||
+        (name==='payroll'       && n.textContent.includes('Payroll') && !n.textContent.includes('All')) ||
+        (name==='admin-payroll' && n.textContent.includes('All Payrolls')) ||
+        (name==='admin-charts'  && n.textContent.includes('Charts')) ||
+        (name==='policy'        && n.textContent.includes('Policy')) ||
+        (name==='monthly'       && n.textContent.includes('Monthly')) ||
+        (name==='admin'         && n.textContent.includes('All Employees')) ||
+        (name==='approvals'     && n.textContent.includes('Approvals'))
+    ) n.classList.add('active');
+  });
+  if (name === 'admin-charts')  setTimeout(renderAllCharts, 50);
+  if (name === 'admin-payroll') renderAdminPayroll();
+  if (name === 'monthly')       renderMonthlyHistory();
+}
+
+// ── MODAL ──
+function closeModal(e) { if (e.target === document.getElementById('modal-overlay')) closeModalDirect(); }
+function closeModalDirect() { document.getElementById('modal-overlay').classList.remove('open'); }
+
+// ── TOAST ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ── PRINT PAYSLIP ──
+function printPayslip() {
+  const content = document.getElementById('payslip-printable');
+  if (!content) return;
+  const w = window.open('', '_blank');
+  w.document.write('<html><head><title>Payslip</title><style>body{font-family:sans-serif;padding:20px;} .payslip-card{border:1px solid #ddd;border-radius:8px;overflow:hidden;} .payslip-header{background:#0d0f14;color:white;padding:20px;display:flex;justify-content:space-between;} .payslip-body{padding:20px;} .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px;} .payslip-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eee;font-size:13px;} .payslip-section-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#888;margin-bottom:8px;} .deduction{color:#c84b2f;}</style></head><body>'+content.outerHTML+'</body></html>');
+  w.document.close();
+  w.print();
+}
+
+// ── ADMIN PAYROLL TABLE ──
+function calcPayroll(emp) {
+  const basic      = (emp.salary && emp.salary > 0) ? emp.salary : (SALARY_MAP[emp.designation] || 50000);
+  const hra        = Math.round(basic * 0.45);
+  const med        = Math.round(basic * 0.10);
+  const conv       = Math.round(basic * 0.05);
+  const gross      = basic + hra + med + conv;
+  const commission = Number(emp.commission) || 0;
+  const net        = gross + commission;   // commission added on top, no deductions
+  return { basic, hra, med, conv, gross, commission, net };
+}
+
+function renderAdminPayroll() {
+  const tbody = document.getElementById('admin-payroll-tbody');
+  const tfoot = document.getElementById('admin-payroll-tfoot');
+  if (!tbody) return;
+
+  let totalGross = 0, totalNet = 0, totalCommission = 0, highestNet = 0, highestName = '';
+  let html = '';
+
+  for (const e of EMPLOYEES) {
+    const p = calcPayroll(e);
+    totalGross      += p.gross;
+    totalNet        += p.net;
+    totalCommission += p.commission;
+    if (p.net > highestNet) { highestNet = p.net; highestName = e.name.split(' ').slice(0,2).join(' '); }
+    const inBadge = e.signIn && e.signIn !== ''
+      ? `<span style="color:var(--green);font-weight:600;">${e.signIn}</span>`
+      : `<span style="color:var(--muted);">–</span>`;
+    const commCell = p.commission > 0
+      ? `<strong style="color:var(--green);">PKR ${p.commission.toLocaleString()}</strong>`
+      : `<span style="color:var(--muted);">–</span>`;
+    html += `<tr>
+      <td style="color:var(--muted);font-size:12px;">${e.id}</td>
+      <td><strong>${e.name}</strong><div style="font-size:11px;color:var(--muted);">${e.designation}</div></td>
+      <td><span class="badge badge-gray">${e.dept}</span></td>
+      <td>PKR ${p.basic.toLocaleString()}</td>
+      <td>PKR ${p.hra.toLocaleString()}</td>
+      <td>PKR ${p.med.toLocaleString()}</td>
+      <td>PKR ${p.conv.toLocaleString()}</td>
+      <td>PKR ${p.gross.toLocaleString()}</td>
+      <td>${commCell}</td>
+      <td><strong style="color:var(--green);">PKR ${p.net.toLocaleString()}</strong></td>
+      <td>${inBadge}</td>
+    </tr>`;
+  }
+
+  // Footer totals row
+  tfoot.innerHTML = `<tr style="background:var(--ink);color:white;">
+    <td colspan="3" style="padding:12px 14px;font-weight:700;font-size:13px;">TOTALS</td>
+    <td colspan="4" style="padding:12px 14px;font-size:11px;color:rgba(255,255,255,0.4);">${EMPLOYEES.length} employees</td>
+    <td style="padding:12px 14px;font-weight:700;">PKR ${totalGross.toLocaleString()}</td>
+    <td style="padding:12px 14px;font-weight:700;color:#f59e0b;">PKR ${totalCommission.toLocaleString()}</td>
+    <td style="padding:12px 14px;font-weight:700;color:#6dd99a;">PKR ${totalNet.toLocaleString()}</td>
+    <td style="padding:12px 14px;"></td>
+  </tr>`;
+
+  tbody.innerHTML = html;
+
+  // Summary tiles
+  const fmt = n => n >= 1000000 ? (n/1000000).toFixed(1)+'M' : n >= 1000 ? (n/1000).toFixed(0)+'K' : String(n);
+  const el = id => document.getElementById(id);
+  if (el('pr-total-gross'))      el('pr-total-gross').textContent      = 'PKR ' + fmt(totalGross);
+  if (el('pr-total-net'))        el('pr-total-net').textContent        = 'PKR ' + fmt(totalNet);
+  if (el('pr-total-commission')) el('pr-total-commission').textContent = 'PKR ' + fmt(totalCommission);
+  if (el('pr-count'))            el('pr-count').textContent            = EMPLOYEES.length;
+}
+
+function filterPayrollTable() {
+  const q = document.getElementById('payroll-search').value.toLowerCase();
+  document.querySelectorAll('#admin-payroll-tbody tr').forEach(row => {
+    row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+
+// ── CHARTS ──────────────────────────────────────────────────
+// Tiny canvas-based chart library (no external deps)
+
+function clearCanvas(id) {
+  const canvas = document.getElementById(id);
+  if (!canvas) return null;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  return ctx;
+}
+
+// Draw donut chart
+function drawDonut(ctx, cx, cy, r, segments, colors) {
+  let angle = -Math.PI / 2;
+  const total = segments.reduce((a,b) => a+b, 0);
+  if (total === 0) return;
+  segments.forEach((val, i) => {
+    const slice = (val / total) * 2 * Math.PI;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, angle, angle + slice);
+    ctx.closePath();
+    ctx.fillStyle = colors[i];
+    ctx.fill();
+    angle += slice;
+  });
+  // White hole
+  ctx.beginPath();
+  ctx.arc(cx, cy, r * 0.55, 0, 2 * Math.PI);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
+  // Center text
+  ctx.fillStyle = '#0d0f14';
+  ctx.font = 'bold 22px Syne, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(total, cx, cy);
+  ctx.font = '11px DM Sans, sans-serif';
+  ctx.fillStyle = '#7a7870';
+  ctx.fillText('employees', cx, cy + 18);
+}
+
+// Draw horizontal bar chart
+function drawHBar(ctx, data, colors, w, h, labelW) {
+  const barH  = 22, gap = 12;
+  const maxVal = Math.max(...data.map(d => d.value), 1);
+  data.forEach((d, i) => {
+    const y = i * (barH + gap) + 10;
+    // label
+    ctx.fillStyle = '#7a7870';
+    ctx.font = '11px DM Sans, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    const label = d.label.length > 16 ? d.label.slice(0,14)+'…' : d.label;
+    ctx.fillText(label, labelW - 6, y + barH/2);
+    // bar bg
+    ctx.fillStyle = '#ece9e1';
+    ctx.beginPath();
+    ctx.roundRect(labelW, y, w - labelW - 50, barH, 4);
+    ctx.fill();
+    // bar fill
+    const bw = Math.max(4, ((d.value / maxVal) * (w - labelW - 50)));
+    ctx.fillStyle = colors[i % colors.length];
+    ctx.beginPath();
+    ctx.roundRect(labelW, y, bw, barH, 4);
+    ctx.fill();
+    // value
+    ctx.fillStyle = '#0d0f14';
+    ctx.font = 'bold 11px DM Sans, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(d.value, labelW + bw + 6, y + barH/2);
+  });
+}
+
+// Draw vertical bar chart
+function drawVBar(ctx, data, colors, w, h) {
+  const pad = 14, barW = Math.min(40, (w - pad*2) / data.length - 8);
+  const maxVal = Math.max(...data.map(d => d.value), 1);
+  const chartH = h - 50;
+  data.forEach((d, i) => {
+    const x = pad + i * ((w - pad*2) / data.length) + ((w - pad*2) / data.length - barW) / 2;
+    // bar
+    const bh = Math.max(4, (d.value / maxVal) * chartH);
+    const y  = chartH - bh + 10;
+    ctx.fillStyle = colors[i % colors.length];
+    ctx.beginPath();
+    ctx.roundRect(x, y, barW, bh, [4,4,0,0]);
+    ctx.fill();
+    // label
+    ctx.fillStyle = '#7a7870';
+    ctx.font = '10px DM Sans, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    const lbl = d.label.length > 8 ? d.label.slice(0,7)+'…' : d.label;
+    ctx.fillText(lbl, x + barW/2, chartH + 14);
+    // value on top
+    ctx.fillStyle = '#0d0f14';
+    ctx.font = 'bold 11px DM Sans, sans-serif';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText(d.value, x + barW/2, y - 2);
+  });
+}
+
+function renderAllCharts() {
+  renderAttendanceDonut();
+  renderLeaveBarChart();
+  renderSalaryDeptChart();
+  renderLoginTimeChart();
+  renderTopLeavesChart();
+  renderDeptAttendance();
+}
+
+function parseTimeToMinutes(time) {
+  if (!time || typeof time !== 'string') return NaN;
+  const clean = time.trim();
+  const isPM = /pm/i.test(clean);
+  const isAM = /am/i.test(clean);
+  const timePart = clean.replace(/\s*(am|pm)/i, '').trim();
+  const parts = timePart.split(':').map(Number);
+  if (parts.length < 2 || isNaN(parts[0]) || isNaN(parts[1])) return NaN;
+  let h = parts[0];
+  const m = parts[1];
+  if (isPM && h !== 12) h += 12;
+  if (isAM && h === 12) h = 0;
+  return h * 60 + m;
+}
+
+function getShortLabel(name) {
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 0) return name;
+  if (parts.length === 1) return parts[0];
+  return parts[0] + ' ' + parts[1][0] + '.';
+}
+
+function renderLoginTimeChart() {
+  const canvas = document.getElementById('chart-login-bar');
+  if (!canvas) return;
+
+  const data = EMPLOYEES.map(e => {
+    const minuteValue = parseTimeToMinutes(e.signIn);
+    return {
+      label: getShortLabel(e.name),
+      value: isNaN(minuteValue) ? 0 : minuteValue,
+      raw: e.signIn || 'Not In',
+    };
+  }).sort((a, b) => b.value - a.value);
+
+  if (data.length === 0) return;
+
+  const minWidth = 720;
+  const targetWidth = Math.max(minWidth, data.length * 48 + 40);
+  canvas.width = targetWidth;
+  canvas.height = 240;
+
+  const ctx = clearCanvas('chart-login-bar');
+  const colors = data.map(d => d.value > 0 ? '#2f6bc8' : '#d8d4da');
+  drawVBar(ctx, data, colors, canvas.width, canvas.height);
+
+  ctx.fillStyle = '#7a7870';
+  ctx.font = '10px DM Sans, sans-serif';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'top';
+  ctx.fillText('Login time (minutes after midnight)', canvas.width - 8, 2);
+}
+
+function renderAttendanceDonut() {
+  const canvas = document.getElementById('chart-attendance-donut');
+  if (!canvas) return;
+  const ctx = clearCanvas('chart-attendance-donut');
+  const present  = EMPLOYEES.filter(e => e.signIn  && e.signIn  !== '' && (!e.signOut || e.signOut === '')).length;
+  const done     = EMPLOYEES.filter(e => e.signIn  && e.signIn  !== '' &&  e.signOut && e.signOut !== '').length;
+  const notIn    = EMPLOYEES.filter(e => !e.signIn || e.signIn === '').length;
+  drawDonut(ctx, 90, 90, 80, [present, done, notIn], ['#2a7a4b','#2f6bc8','#d8d4ca']);
+
+  const legend = document.getElementById('chart-att-legend');
+  if (legend) legend.innerHTML = [
+    { label:'Present (In)', val:present,  color:'#2a7a4b' },
+    { label:'Completed',    val:done,     color:'#2f6bc8' },
+    { label:'Not Yet In',   val:notIn,    color:'#d8d4ca' },
+  ].map(l => `<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+    <div style="width:12px;height:12px;border-radius:3px;background:${l.color};flex-shrink:0;"></div>
+    <div>
+      <div style="font-size:13px;font-weight:500;">${l.label}</div>
+      <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:${l.color};">${l.val}</div>
+    </div>
+  </div>`).join('');
+
+  const timeEl = document.getElementById('chart-att-time');
+  if (timeEl) timeEl.textContent = 'As of ' + new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+}
+
+function renderLeaveBarChart() {
+  const canvas = document.getElementById('chart-leave-bar');
+  if (!canvas) return;
+  const ctx = clearCanvas('chart-leave-bar');
+  const totCL  = EMPLOYEES.reduce((s,e) => s + (e.cl  || 0), 0);
+  const totSL  = EMPLOYEES.reduce((s,e) => s + (e.sl  || 0), 0);
+  const totAL  = EMPLOYEES.reduce((s,e) => s + (e.al  || 0), 0);
+  const totCPL = EMPLOYEES.reduce((s,e) => s + (e.cpl || 0), 0);
+  const totL   = EMPLOYEES.reduce((s,e) => s + (e.l   || 0), 0);
+  const data = [
+    { label:'Casual (CL)',   value:totCL  },
+    { label:'Sick (SL)',     value:totSL  },
+    { label:'Annual (AL)',   value:totAL  },
+    { label:'Comp (CPL)',    value:totCPL },
+    { label:'Late (L)',      value:totL   },
+  ];
+  drawVBar(ctx, data, ['#c84b2f','#2f6bc8','#d4a843','#2a7a4b','#7a7870'], canvas.width, canvas.height);
+}
+
+function renderSalaryDeptChart() {
+  const canvas = document.getElementById('chart-salary-dept');
+  if (!canvas) return;
+  const ctx = clearCanvas('chart-salary-dept');
+  const deptMap = {};
+  EMPLOYEES.forEach(e => {
+    const p = calcPayroll(e);
+    deptMap[e.dept] = (deptMap[e.dept] || 0) + p.gross;
+  });
+  const data = Object.entries(deptMap)
+    .sort((a,b) => b[1]-a[1])
+    .map(([dept, total]) => ({ label: dept, value: Math.round(total/1000) }));
+  const colors = ['#c84b2f','#2f6bc8','#d4a843','#2a7a4b','#7a7870','#8b5cf6','#f59e0b'];
+  drawVBar(ctx, data, colors, canvas.width, canvas.height);
+  // Add "K" note
+  ctx.fillStyle = '#7a7870';
+  ctx.font = '10px DM Sans, sans-serif';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'top';
+  ctx.fillText('values in PKR (000s)', canvas.width - 8, 2);
+}
+
+function renderTopLeavesChart() {
+  const el = document.getElementById('chart-top-leaves');
+  if (!el) return;
+  const sorted = [...EMPLOYEES]
+    .map(e => ({ name: e.name.split(' ').slice(0,2).join(' '), total: e.total || (e.cl+e.sl+e.al+e.cpl+e.l) }))
+    .filter(e => e.total > 0)
+    .sort((a,b) => b.total - a.total)
+    .slice(0, 12);
+
+  const maxVal = sorted.length ? sorted[0].total : 1;
+  const colors = ['#c84b2f','#c84b2f','#d4a843','#d4a843','#2f6bc8','#2f6bc8','#2a7a4b'];
+
+  el.innerHTML = sorted.map((e, i) => `
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+      <div style="font-size:12px;color:var(--muted);width:20px;text-align:right;">${i+1}</div>
+      <div style="font-size:13px;width:130px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${e.name}</div>
+      <div style="flex:1;background:var(--cream);border-radius:4px;height:18px;overflow:hidden;">
+        <div style="width:${(e.total/maxVal*100)}%;background:${colors[i]||'#2f6bc8'};height:100%;border-radius:4px;transition:width 0.4s;"></div>
+      </div>
+      <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:14px;width:24px;text-align:right;">${e.total}</div>
+    </div>`).join('') || '<div style="color:var(--muted);font-size:13px;">No leave data yet</div>';
+}
+
+function renderDeptAttendance() {
+  const el = document.getElementById('chart-dept-attendance');
+  if (!el) return;
+  const deptMap = {};
+  EMPLOYEES.forEach(e => {
+    if (!deptMap[e.dept]) deptMap[e.dept] = { total:0, in:0 };
+    deptMap[e.dept].total++;
+    if (e.signIn && e.signIn !== '') deptMap[e.dept].in++;
+  });
+  el.style.gridTemplateColumns = 'repeat(auto-fill, minmax(200px,1fr))';
+  el.innerHTML = Object.entries(deptMap).map(([dept, d]) => {
+    const pct = d.total ? Math.round((d.in / d.total) * 100) : 0;
+    const color = pct >= 80 ? '#2a7a4b' : pct >= 50 ? '#d4a843' : '#c84b2f';
+    return `<div style="background:var(--cream);border-radius:12px;padding:16px 18px;">
+      <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:6px;">${dept}</div>
+      <div style="font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:${color};">${pct}%</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:2px;">${d.in} / ${d.total} in</div>
+      <div style="height:5px;background:#d8d4ca;border-radius:3px;margin-top:10px;overflow:hidden;">
+        <div style="width:${pct}%;background:${color};height:100%;border-radius:3px;transition:width 0.5s;"></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── MONTHLY HISTORY PAGE ──
+async function reloadMonthlyPage() {
+  showLoadingOverlay('Loading monthly data…');
+  await Promise.all([
+    loadLeavesFromSheet(currentUser.role==='admin' ? null : currentUser.empId),
+    loadMonthlySummaryFromSheet(currentUser.role==='admin' ? null : currentUser.empId),
+  ]);
+  hideLoadingOverlay();
+  renderMonthlyHistory();
+  showToast('✅ Monthly data refreshed');
+}
+
+function renderMonthlyHistory() {
+  const empId = currentUser.empId;
+  const year  = new Date().getFullYear().toString();
+  const mySum = monthlySummary.filter(m => m.empId === empId && String(m.month).startsWith(year));
+  const lt    = computeEmpLeaveTotals(empId);
+
+  // YTD cards
+  const setEl = (id, val) => { const e=document.getElementById(id); if(e) e.textContent=val; };
+  setEl('ytd-cl',   lt.cl);
+  setEl('ytd-sl',   lt.sl);
+  setEl('ytd-al',   lt.al);
+  setEl('ytd-late', lt.late);
+  setEl('ytd-cl-rem',  lt.clRem + ' remaining');
+  setEl('ytd-sl-rem',  lt.slRem + ' remaining');
+  setEl('ytd-al-rem',  lt.alRem + ' remaining');
+  const totalDeduct = mySum.reduce((s,m)=>s+m.deduct,0);
+  setEl('ytd-deduct', 'PKR ' + totalDeduct.toLocaleString() + ' deducted');
+
+  // Month-by-month table
+  const months = ['2026-01','2026-02','2026-03','2026-04','2026-05','2026-06',
+                  '2026-07','2026-08','2026-09','2026-10','2026-11','2026-12'];
+  const tbody = document.getElementById('monthly-history-tbody');
+  if (!tbody) return;
+
+  let html = '';
+  for (const m of months) {
+    const row = mySum.find(r => String(r.month) === m);
+    const mLabel = new Date(m+'-01').toLocaleDateString('en-US',{month:'long',year:'numeric'});
+    const isCurrent = m === currentMonth();
+    if (!row && !isCurrent) continue; // skip empty past months
+    const cl    = row?.cl    || 0;
+    const sl    = row?.sl    || 0;
+    const al    = row?.al    || 0;
+    const cpl   = row?.cpl   || 0;
+    const late  = row?.late  || 0;
+    const lwp   = row?.lwp   || 0;
+    const total = row?.total || 0;
+    const deduct= row?.deduct|| 0;
+    html += `<tr ${isCurrent?'style="background:rgba(42,122,75,0.04);font-weight:600;"':''}>
+      <td>${mLabel}${isCurrent?' <span class="badge badge-green" style="font-size:10px;">Current</span>':''}</td>
+      <td>${cl||'–'}</td><td>${sl||'–'}</td><td>${al||'–'}</td>
+      <td>${cpl||'–'}</td><td>${late>0?'<span style="color:var(--accent);font-weight:600;">'+late+'</span>':'–'}</td>
+      <td>${lwp||'–'}</td>
+      <td><strong>${total||'–'}</strong></td>
+      <td>${deduct>0?'<span style="color:var(--accent);">PKR '+deduct.toLocaleString()+'</span>':'–'}</td>
+    </tr>`;
+  }
+  tbody.innerHTML = html || '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:20px;">No records yet for this year</td></tr>';
+
+  // All leave requests
+  const leaveTbody = document.getElementById('monthly-leaves-tbody');
+  if (!leaveTbody) return;
+  const myLeaves = leaveRequests
+    .filter(r => r.empId === empId && String(r.from||'').startsWith(year))
+    .sort((a,b) => new Date(b.from) - new Date(a.from));
+  if (myLeaves.length === 0) {
+    leaveTbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px;">No leaves this year</td></tr>';
+    return;
+  }
+  leaveTbody.innerHTML = myLeaves.map(r => {
+    const badge = r.status==='Approved'?'badge-green':r.status==='Rejected'?'badge-red':'badge-gold';
+    return `<tr>
+      <td><span class="badge badge-blue">${r.type}</span></td>
+      <td>${fmtDate(r.from)}</td><td>${fmtDate(r.to)}</td>
+      <td>${r.days}</td><td>${r.reason||'–'}</td>
+      <td>${fmtDate(r.applied)}</td>
+      <td><span class="badge ${badge}">${r.status}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+// ── ADMIN MONTHLY OVERVIEW (in admin panel) ──
+function renderAdminMonthlyOverview() {
+  const tbody = document.getElementById('admin-monthly-tbody');
+  if (!tbody) return;
+  const month = currentMonth();
+  const thisMonth = monthlySummary.filter(m => String(m.month) === month);
+  if (thisMonth.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:20px;">No data for current month yet</td></tr>';
+    return;
+  }
+  tbody.innerHTML = thisMonth.map(m => `<tr>
+    <td style="font-size:12px;color:var(--muted);">${m.empId}</td>
+    <td><strong>${m.name}</strong><div style="font-size:11px;color:var(--muted);">${m.dept}</div></td>
+    <td>${m.cl||'–'}</td><td>${m.sl||'–'}</td><td>${m.al||'–'}</td>
+    <td>${m.cpl||'–'}</td>
+    <td>${m.late>0?'<span style="color:var(--accent);font-weight:700;">'+m.late+'</span>':'–'}</td>
+    <td><strong>${m.total||'–'}</strong></td>
+    <td>${m.deduct>0?'<span style="color:var(--accent);">PKR '+m.deduct.toLocaleString()+'</span>':'–'}</td>
+  </tr>`).join('');
+}
+
+async function reloadAdminMonthly() {
+  showLoadingOverlay('Loading monthly overview…');
+  await loadMonthlySummaryFromSheet(null);
+  hideLoadingOverlay();
+  renderAdminMonthlyOverview();
+  const m = currentMonth();
+  const el = document.getElementById('admin-monthly-title');
+  if (el) el.textContent = 'Monthly Leave Overview — ' + new Date(m+'-01').toLocaleDateString('en-US',{month:'long',year:'numeric'});
+  showToast('✅ Monthly data refreshed');
+}
+
+// ── REFRESH FROM SHEET ──
+async function refreshFromSheet() {
+  const ok = await fetchEmployeesFromSheet();
+  if (ok) {
+    currentUser.emp = EMPLOYEES.find(e => e.id === currentUser.empId) || currentUser.emp;
+    await Promise.all([
+      loadLeavesFromSheet(currentUser.role==='admin' ? null : currentUser.empId),
+      loadMonthlySummaryFromSheet(currentUser.role==='admin' ? null : currentUser.empId),
+    ]);
+    setupUI();
+    showToast('✅ All data refreshed from Google Sheets!');
+  } else {
+    showToast('❌ Could not reach Google Sheets');
+  }
+}
+</script>
+</body>
+</html>
